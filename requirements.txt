@@ -1,0 +1,4 @@
+# Root-level entry point: installs the backend runtime dependencies.
+# (backend/requirements.txt stays because the Docker build context is ./backend.)
+# Development tools (pytest, ruff, mypy): pip install -r backend/requirements-dev.txt
+-r backend/requirements.txt

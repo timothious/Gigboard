@@ -24,18 +24,22 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-gigboard}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gigboard}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       TZ: ${TZ:-UTC}
       FILES_DIR: /data/files
+      BACKUP_DIR: /data/backups
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - files:/data/files
+      - backups:/data/backups
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 10s
       timeout: 4s
       retries: 6
+      start_period: 30s
     networks: [internal]
 
   frontend:
@@ -51,6 +55,7 @@ services:
 volumes:
   pgdata:
   files:
+  backups:
 
 networks:
   internal:
