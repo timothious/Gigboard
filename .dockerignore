@@ -1,0 +1,21 @@
+# Root-level ignore (applies if the repo root is ever used as a build context)
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+docs
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+*.log
+.idea
+.vscode
+.DS_Store
