@@ -1,0 +1,60 @@
+import type { components } from './api-types'
+
+type S = components['schemas']
+
+export type Lead = S['LeadOut']
+export type LeadStatus = NonNullable<S['LeadPatch']['status']>
+export type LeadCreate = S['LeadCreate']
+export type LeadPatch = S['LeadPatch']
+export type Client = S['ClientOut']
+export type ClientCreate = S['ClientCreate']
+export type ClientDetail = S['ClientDetail']
+export type Contact = S['ContactOut']
+export type ContactCreate = S['ContactCreate']
+export type Proposal = S['ProposalOut']
+export type ProposalCreate = S['ProposalCreate']
+export type ProposalPatch = S['ProposalPatch']
+export type ProposalDetail = S['ProposalDetail']
+export type ProposalVersion = S['VersionOut']
+export type ProposalEvent = S['EventOut']
+export type Conversion = S['ConversionOut']
+export type Platform = S['PlatformOut']
+export type ServiceCategory = S['ServiceCategoryOut']
+export type ExpenseCategory = S['ExpenseCategoryOut']
+export type Tag = S['TagOut']
+export type Currency = S['CurrencyOut']
+export type ExchangeRate = S['ExchangeRateOut']
+export type Activity = S['ActivityOut']
+export type ActivityPage = S['ActivityPage']
+export type Note = S['NoteOut']
+export type Attachment = S['AttachmentOut']
+export type Money = S['MoneyOut']
+export type SearchHit = S['SearchHit']
+export type Session = S['SessionOut']
+export type BusinessProfile = S['BusinessProfile']
+export type User = S['UserOut']
+
+export type EntityPath = 'leads' | 'clients' | 'proposals'
+
+export interface Paged<T> {
+  items: T[]
+  page: number
+  page_size: number
+  total: number
+  total_pages: number
+}
+
+/** /auth/me returns settings as a loose map; these are the keys the backend defines. */
+export interface Settings {
+  base_currency: string
+  timezone: string
+  theme: 'light' | 'dark' | 'system'
+  date_format: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY'
+  week_start: 'monday' | 'sunday'
+  proposal_ttl_days: number
+}
+
+export interface Me {
+  user: User
+  settings: Settings
+}

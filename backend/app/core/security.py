@@ -11,7 +11,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from app.core import clock
 from app.core.config import get_config
 
-MIN_PASSWORD_LENGTH = 12
+MIN_PASSWORD_LENGTH = 8
 
 # NFR-SEC-01: Argon2id, 64 MiB memory, time cost 3, parallelism 1.
 _hasher = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=1)

@@ -16,9 +16,11 @@ async def test_setup_flow_and_singleton(anon: httpx.AsyncClient) -> None:
 
 
 async def test_setup_rejects_short_password(anon: httpx.AsyncClient) -> None:
-    r = await anon.post(f"{BASE}/setup", json={"email": EMAIL, "display_name": "O", "password": "short"})
+    r = await anon.post(f"{BASE}/setup", json={"email": EMAIL, "display_name": "O", "password": "1234567"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "validation_error"
+    ok = await anon.post(f"{BASE}/setup", json={"email": EMAIL, "display_name": "O", "password": "12345678"})
+    assert ok.status_code == 201  # exactly 8 characters is accepted
 
 
 async def test_password_is_hashed_with_argon2id(api: httpx.AsyncClient) -> None:

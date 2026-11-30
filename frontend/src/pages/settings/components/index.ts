@@ -1,0 +1,5 @@
+export { BusinessProfileTab } from './BusinessProfileTab'
+export { CurrenciesTab } from './CurrenciesTab'
+export { GeneralTab } from './GeneralTab'
+export { ReferenceTab } from './ReferenceTab'
+export { SecurityTab } from './SecurityTab'

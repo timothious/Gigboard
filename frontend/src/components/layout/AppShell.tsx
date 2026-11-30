@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import { Outlet } from 'react-router'
+import { applyTheme, cn, configureFormat, useSettings } from '@/lib'
+import { CommandPalette } from './CommandPalette'
+import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
+
+export function AppShell() {
+  const settings = useSettings()
+  const [navOpen, setNavOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  // Formatting must be configured before children render their dates.
+  if (settings) configureFormat(settings)
+  useEffect(() => {
+    if (settings) applyTheme(settings.theme)
+  }, [settings?.theme]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  return (
+    <div className="flex min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-2">
+        Skip to content
+      </a>
+      {navOpen && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setNavOpen(false)} />}
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-30 flex w-60 -translate-x-full flex-col border-r border-border bg-card transition-transform lg:static lg:translate-x-0',
+          navOpen && 'translate-x-0',
+          collapsed && 'lg:w-16',
+        )}
+      >
+        <div className={cn('flex h-14 items-center px-5 text-lg font-bold text-primary', collapsed && 'lg:justify-center lg:px-0')}>
+          <span className={cn(collapsed && 'lg:hidden')}>Gigboard</span>
+          <span className={cn('hidden', collapsed && 'lg:inline')} aria-hidden>G</span>
+        </div>
+        <Sidebar collapsed={collapsed} onNavigate={() => setNavOpen(false)} />
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar onMenu={() => setNavOpen(true)} onCollapse={() => setCollapsed((c) => !c)} onSearch={() => setSearchOpen(true)} />
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+          <Outlet />
+        </main>
+      </div>
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </div>
+  )
+}
