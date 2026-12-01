@@ -18,6 +18,15 @@ export type ProposalDetail = S['ProposalDetail']
 export type ProposalVersion = S['VersionOut']
 export type ProposalEvent = S['EventOut']
 export type Conversion = S['ConversionOut']
+export type Project = S['ProjectOut']
+export type ProjectCreate = S['ProjectCreate']
+export type Milestone = S['MilestoneOut']
+export type Task = S['TaskOut']
+export type TaskCreate = S['TaskCreate']
+export type TaskHistory = S['HistoryOut']
+export type BoardColumn = S['BoardColumn']
+export type TimeEntry = S['TimeEntryOut']
+export type CalendarItem = S['CalendarItem']
 export type Platform = S['PlatformOut']
 export type ServiceCategory = S['ServiceCategoryOut']
 export type ExpenseCategory = S['ExpenseCategoryOut']
@@ -34,7 +43,7 @@ export type Session = S['SessionOut']
 export type BusinessProfile = S['BusinessProfile']
 export type User = S['UserOut']
 
-export type EntityPath = 'leads' | 'clients' | 'proposals'
+export type EntityPath = 'leads' | 'clients' | 'proposals' | 'projects' | 'tasks'
 
 export interface Paged<T> {
   items: T[]

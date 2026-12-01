@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import {
-  api, type Client, type ClientCreate, type ClientDetail, type Contact, type ContactCreate, type Lead, type Paged, type Proposal,
+  api, type Client, type ClientCreate, type ClientDetail, type Contact, type ContactCreate, type Lead, type Paged,
+  type Project, type Proposal,
 } from '@/lib'
 
 export const useClients = (params: Record<string, string | number | undefined>) =>
@@ -24,8 +25,9 @@ export const useUpdateClient = (id: string) =>
 
 export const useArchiveClient = (id: string) =>
   useMutation({
-    mutationFn: (archive: boolean) => api.post<Client>(`/clients/${id}/${archive ? 'archive' : 'unarchive'}`),
-    meta: { success: 'Client updated' },
+    mutationFn: (v: { archive: boolean; force?: boolean }) =>
+      api.post<Client>(`/clients/${id}/${v.archive ? 'archive' : 'unarchive'}${v.force ? '?force=true' : ''}`),
+    meta: { inline: true, success: 'Client updated' },
   })
 
 export const useSaveContact = (clientId: string, contactId?: string) =>
@@ -48,4 +50,10 @@ export const useClientLeads = (clientId: string) =>
   useQuery({
     queryKey: ['leads', 'by-client', clientId],
     queryFn: () => api.get<Paged<Lead>>('/leads', { client_id: clientId, page_size: 100, include_archived: 'true' }),
+  })
+
+export const useClientProjects = (clientId: string) =>
+  useQuery({
+    queryKey: ['projects', 'by-client', clientId],
+    queryFn: () => api.get<Paged<Project>>('/projects', { client_id: clientId, page_size: 100, include_archived: 'true' }),
   })

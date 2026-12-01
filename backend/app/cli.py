@@ -10,9 +10,10 @@ import shutil
 import subprocess
 import sys
 import tarfile
+from collections.abc import Coroutine
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 from alembic.config import Config as AlembicConfig
 from sqlalchemy import text, update
@@ -28,6 +29,18 @@ from app.modules.auth.models import AuditLog, AuthSession, User
 BACKUP_PREFIX = "gigboard-"
 DEFAULT_KEEP = 14
 INCOMING = ".incoming"  # in-flight uploads, never part of a backup
+
+
+def _run[T](coro: Coroutine[Any, Any, T]) -> T:
+    """Runs one coroutine to completion, then closes the pool: each asyncio.run needs its own connections."""
+
+    async def wrapper() -> T:
+        try:
+            return await coro
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(wrapper())
 
 
 def _pg_env() -> dict[str, str]:
@@ -77,7 +90,7 @@ def backup(keep: int = DEFAULT_KEEP) -> Path:
                     attachments.append(path.name)
         manifest = {
             "created_at": datetime.now(UTC).isoformat(),
-            "schema_revision": asyncio.run(_schema_revision()),
+            "schema_revision": _run(_schema_revision()),
             "sha256": {n: _sha256(dest / n) for n in ("db.dump", "files.tar.gz")},
             "attachments": attachments,
         }
@@ -114,7 +127,7 @@ def verify_backup(path: Path) -> list[str]:
 
 def migrate() -> None:
     """NFR-DEP-03: back up an existing database before applying pending migrations."""
-    current = asyncio.run(_schema_revision())
+    current = _run(_schema_revision())
     if current is not None and current != migration_head():
         print(f"Schema {current} -> {migration_head()}: taking a pre-migration backup.", flush=True)
         print(f"Backup written to {backup()}", flush=True)
@@ -168,7 +181,7 @@ def main() -> None:
             sys.exit(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
         if password != getpass.getpass("Repeat password: "):
             sys.exit("Passwords do not match.")
-        asyncio.run(_reset_password(password))
+        _run(_reset_password(password))
         print("Password updated; all sessions revoked.")
 
 

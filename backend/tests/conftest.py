@@ -44,8 +44,10 @@ SEEDED_EXPENSE_CATEGORIES = [
     "Other",
 ]
 RESET_TABLES = (
-    "activities, notes, attachments, taggings, tags, proposal_events, proposal_versions, proposals, "
-    "leads, contacts, clients, settings, auth_sessions, audit_log, users, exchange_rates"
+    "activities, notes, attachments, taggings, tags, time_entries, task_history, tasks, milestones, "
+    "projects, "
+    "proposal_events, proposal_versions, proposals, leads, contacts, clients, settings, auth_sessions, "
+    "audit_log, users, exchange_rates"
 )
 
 
@@ -103,3 +105,26 @@ async def platform_id(api: httpx.AsyncClient) -> str:
 async def platform(api: httpx.AsyncClient, code: str) -> str:
     rows = (await api.get(f"{BASE}/platforms")).json()
     return next(p["id"] for p in rows if p["code"] == code)
+
+
+async def make_client(api: httpx.AsyncClient, name: str = "Acme") -> str:
+    r = await api.post(f"{BASE}/clients", json={"name": name})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+async def make_project(api: httpx.AsyncClient, client_id: str | None = None, **extra: object) -> dict:
+    body = {"client_id": client_id or await make_client(api), "name": "Dashboard build", **extra}
+    r = await api.post(f"{BASE}/projects", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+async def make_task(api: httpx.AsyncClient, **extra: object) -> dict:
+    r = await api.post(f"{BASE}/tasks", json={"title": "Build auth screens", **extra})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+async def set_status(api: httpx.AsyncClient, task_id: str, to: str, **extra: object) -> httpx.Response:
+    return await api.post(f"{BASE}/tasks/{task_id}/status", json={"to_status": to, **extra})

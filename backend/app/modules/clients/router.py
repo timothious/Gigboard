@@ -86,9 +86,9 @@ async def patch_client(
 
 
 @router.post("/clients/{client_id}/archive")
-async def archive_client(client_id: uuid.UUID, session: SessionDep) -> ClientOut:
+async def archive_client(client_id: uuid.UUID, session: SessionDep, force: bool = False) -> ClientOut:
     client = await service.get(session, client_id)
-    return ClientOut.model_validate(await service.set_archived(session, client, True))
+    return ClientOut.model_validate(await service.set_archived(session, client, True, force=force))
 
 
 @router.post("/clients/{client_id}/unarchive")

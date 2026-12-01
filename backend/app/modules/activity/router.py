@@ -53,10 +53,13 @@ async def entity_activities(
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     cursor: str | None = None,
 ) -> ActivityPage:
-    await get_entity(session, entity_type, entity_id)
+    entity, _ = await get_entity(session, entity_type, entity_id)
+    # A project's history includes everything recorded against it (tasks, milestones, time).
+    is_project = entity.type == "project"
     rows, next_cursor = await service.list_activities(
-        session, limit=limit, cursor=cursor, entity_id=entity_id
-    )
+        session, limit=limit, cursor=cursor,
+        project_id=entity_id if is_project else None, entity_id=None if is_project else entity_id,
+    )  # fmt: skip
     return ActivityPage(items=[ActivityOut.model_validate(r) for r in rows], next_cursor=next_cursor)
 
 

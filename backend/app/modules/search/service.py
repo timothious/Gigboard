@@ -4,12 +4,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.clients import service as clients
 from app.modules.leads import service as leads
+from app.modules.projects import service as projects
 from app.modules.proposals import service as proposals
+from app.modules.tasks import service as tasks
 
 SEARCHERS = {
     "lead": leads.search,
     "client": clients.search,
     "proposal": proposals.search,
+    "project": projects.search,
+    "task": tasks.search,
 }
 
 

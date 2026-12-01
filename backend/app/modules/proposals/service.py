@@ -553,3 +553,22 @@ async def search(session: AsyncSession, q: str, limit: int) -> list[dict[str, An
         {"type": "proposal", "id": p.id, "title": p.job_title, "subtitle": p.status}
         for p in (await session.execute(stmt)).scalars()
     ]
+
+
+async def calendar_items(session: AsyncSession, start: datetime, end: datetime) -> list[dict[str, Any]]:
+    """Interviews recorded as events; their date is resolved in the owner's timezone by the caller."""
+    stmt = (
+        select(ProposalEvent, Proposal.job_title, Proposal.status)
+        .join(Proposal, Proposal.id == ProposalEvent.proposal_id)
+        .where(
+            ProposalEvent.event_type == "interview",
+            ProposalEvent.occurred_at >= start,
+            ProposalEvent.occurred_at < end,
+            Proposal.archived_at.is_(None),
+        )
+    )
+    return [
+        {"type": "interview", "entity_type": "proposal", "id": e.proposal_id, "title": f"Interview: {title}",
+         "date": e.occurred_at.date(), "starts_at": e.occurred_at, "status": status}
+        for e, title, status in (await session.execute(stmt)).all()
+    ]  # fmt: skip

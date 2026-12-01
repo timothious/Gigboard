@@ -21,13 +21,17 @@ from app.modules.activity.router import router as activity_router
 from app.modules.auth.deps import current_auth
 from app.modules.auth.router import protected as auth_protected
 from app.modules.auth.router import public as auth_public
+from app.modules.calendar.router import router as calendar_router
 from app.modules.clients.router import router as clients_router
 from app.modules.files.router import router as files_router
 from app.modules.leads.router import router as leads_router
+from app.modules.projects.router import router as projects_router
 from app.modules.proposals.router import router as proposals_router
 from app.modules.reference.router import router as reference_router
 from app.modules.search.router import router as search_router
 from app.modules.settings.router import router as settings_router
+from app.modules.tasks.router import router as tasks_router
+from app.modules.time.router import router as time_router
 
 log = logging.getLogger("app.request")
 API_PREFIX = "/api/v1"
@@ -115,7 +119,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_public, prefix=API_PREFIX)
     protected = [
         auth_protected, settings_router, reference_router, activity_router, files_router,
-        clients_router, leads_router, proposals_router, search_router,
+        clients_router, leads_router, proposals_router, projects_router, tasks_router, time_router,
+        calendar_router, search_router,
     ]  # fmt: skip
     for router in protected:
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_auth)])

@@ -39,6 +39,7 @@ def record(
     changes: dict[str, Any] | None = None,
     actor: str = "user",
     client_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
 ) -> None:
     """Adds an activity to the caller's transaction (FR-111). The caller commits."""
     session.add(
@@ -50,6 +51,7 @@ def record(
             changes=changes or None,
             actor=actor,
             client_id=client_id,
+            project_id=project_id,
         )
     )
 
@@ -77,6 +79,7 @@ async def list_activities(
     activity_types: list[str] | None = None,
     entity_id: uuid.UUID | None = None,
     client_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
     q: str | None = None,
 ) -> tuple[list[Activity], str | None]:
     stmt = select(Activity)
@@ -92,6 +95,8 @@ async def list_activities(
         stmt = stmt.where(Activity.entity_id == entity_id)
     if client_id:
         stmt = stmt.where(Activity.client_id == client_id)
+    if project_id:
+        stmt = stmt.where(Activity.project_id == project_id)
     if q:
         stmt = stmt.where(Activity.summary.ilike(like_pattern(q)))
     if cursor:

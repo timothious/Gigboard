@@ -1,5 +1,6 @@
 import { LogOut, Menu, PanelLeft, Search } from 'lucide-react'
 import { useLogout, useMe } from '@/lib'
+import { TimerWidget } from '../time'
 import { Button } from '../ui'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -27,6 +28,7 @@ export function Topbar({ onMenu, onCollapse, onSearch }: Props) {
         <kbd className="text-xs">{isMac ? '⌘' : 'Ctrl'} K</kbd>
       </Button>
       <div className="ml-auto flex items-center gap-2">
+        <TimerWidget />
         <ThemeToggle />
         <span className="hidden text-sm sm:inline">{me?.user.display_name}</span>
         <Button variant="ghost" size="sm" onClick={() => logout.mutate()} aria-label="Sign out">

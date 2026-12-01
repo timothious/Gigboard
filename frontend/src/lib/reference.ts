@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
-import type { Client, Currency, Paged, Platform, ServiceCategory } from './types'
+import type { Client, Currency, Milestone, Paged, Platform, Project, ServiceCategory } from './types'
 
 const stable = { staleTime: 5 * 60_000 }
 
@@ -23,4 +23,18 @@ export const useClientOptions = () =>
     queryKey: ['clients', 'options'],
     queryFn: () => api.get<Paged<Client>>('/clients', { page_size: 100, sort: 'name' }).then((r) => r.items),
     ...stable,
+  })
+
+export const useProjectOptions = () =>
+  useQuery({
+    queryKey: ['projects', 'options'],
+    queryFn: () => api.get<Paged<Project>>('/projects', { page_size: 100, sort: 'name' }).then((r) => r.items),
+    ...stable,
+  })
+
+export const useMilestones = (projectId?: string) =>
+  useQuery({
+    queryKey: ['milestones', projectId],
+    queryFn: () => api.get<Milestone[]>(`/projects/${projectId}/milestones`),
+    enabled: !!projectId,
   })

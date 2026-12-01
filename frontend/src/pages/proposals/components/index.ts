@@ -1,5 +1,6 @@
 export { ConversionStrip } from './ConversionStrip'
 export { EventsTab } from './EventsTab'
+export { ProjectAction } from './ProjectAction'
 export { ProposalForm } from './ProposalForm'
 export { StatusActions } from './StatusActions'
 export { StatusStepper } from './StatusStepper'

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import {
-  api, type Conversion, type Paged, type Proposal, type ProposalCreate, type ProposalDetail, type ProposalEvent,
+  api, type Conversion, type Paged, type Project, type Proposal, type ProposalCreate, type ProposalDetail, type ProposalEvent,
   type ProposalPatch, type ProposalVersion,
 } from '@/lib'
 
@@ -70,4 +70,20 @@ export const useAddEvent = (id: string) =>
       details?: Record<string, string>
     }) => api.post<ProposalEvent>(`/proposals/${id}/events`, body),
     meta: { success: 'Event recorded' },
+  })
+
+export const useProposalProject = (id: string) =>
+  useQuery({
+    queryKey: ['projects', 'by-proposal', id],
+    queryFn: () =>
+      api
+        .get<Paged<Project>>('/projects', { proposal_id: id, include_archived: 'true', page_size: 1 })
+        .then((r) => r.items[0] ?? null),
+  })
+
+export const useCreateProjectFromProposal = (id: string) =>
+  useMutation({
+    mutationFn: (body: { name?: string; start_date?: string; deadline?: string }) =>
+      api.post<Project>(`/proposals/${id}/create-project`, body),
+    meta: { inline: true, success: 'Project created' },
   })

@@ -1,16 +1,17 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import clock
 from app.core.db import ensure_exists
-from app.core.errors import not_found
+from app.core.errors import conflict, not_found
 from app.core.http import check_if_match, like_pattern, require_fields
 from app.modules.activity import service as activity
 from app.modules.clients.models import Client, Contact
 from app.modules.clients.schemas import ClientCreate, ContactCreate
+from app.modules.projects.models import Project
 from app.modules.reference.models import Currency, Platform
 
 
@@ -84,9 +85,27 @@ async def update(
     return client
 
 
-async def set_archived(session: AsyncSession, client: Client, archived: bool) -> Client:
+async def set_archived(
+    session: AsyncSession, client: Client, archived: bool, *, force: bool = False
+) -> Client:
     if archived == (client.archived_at is not None):
         return client
+    if archived and not force:  # BR-16: confirm first; the projects themselves are never archived
+        open_projects = (
+            await session.execute(
+                select(func.count()).where(
+                    Project.client_id == client.id,
+                    Project.archived_at.is_(None),
+                    Project.status.in_(("planned", "active", "on_hold")),
+                )
+            )
+        ).scalar_one()
+        if open_projects:
+            raise conflict(
+                "confirmation_required",
+                f"This client has {open_projects} open projects. Archiving the client keeps them active.",
+                [{"open_projects": open_projects}],
+            )
     client.archived_at = clock.now() if archived else None
     client.touch()
     activity.record(

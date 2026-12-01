@@ -142,6 +142,7 @@ async def store_upload(
         summary=f"File attached to {entity.type}: {name}",
         changes={"parent": {"old": None, "new": f"{entity.type}:{parent.id}"}},
         client_id=entity.client_id_of(parent),
+        project_id=entity.project_id_of(parent),
     )  # fmt: skip
     await session.commit()
     return attachment

@@ -5,7 +5,7 @@ import {
 } from '@/components'
 import { formatDate } from '@/lib'
 import { useArchiveProposal, useProposal } from './api'
-import { EventsTab, ProposalForm, StatusActions, StatusStepper, VersionsTab } from './components'
+import { EventsTab, ProjectAction, ProposalForm, StatusActions, StatusStepper, VersionsTab } from './components'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -42,6 +42,7 @@ export function ProposalDetailPage() {
         }
         actions={
           <>
+            {p.status === 'accepted' && <ProjectAction proposal={p} />}
             <StatusActions proposal={p} />
             {p.archived_at ? (
               <Button variant="secondary" onClick={() => archive.mutate(false)}>Restore</Button>

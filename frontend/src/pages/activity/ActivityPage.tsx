@@ -1,7 +1,7 @@
 import { ActivityTimeline, PageHeader, SearchInput, Select } from '@/components'
 import { humanize, useListParams } from '@/lib'
 
-const ENTITY_TYPES = ['lead', 'client', 'contact', 'proposal', 'note', 'attachment', 'setting']
+const ENTITY_TYPES = ['lead', 'client', 'contact', 'proposal', 'project', 'milestone', 'task', 'time_entry', 'note', 'attachment', 'setting']
 
 export function ActivityPage() {
   const { params, set } = useListParams()

@@ -34,6 +34,7 @@ async def add_note(session: AsyncSession, entity: Entity, parent: Any, body: Not
         summary=f"{body.note_type.capitalize()} added to {entity.type}",
         changes={"parent": {"old": None, "new": f"{entity.type}:{parent.id}"}},
         client_id=entity.client_id_of(parent),
+        project_id=entity.project_id_of(parent),
     )  # fmt: skip
     await session.commit()
     return note
@@ -46,10 +47,13 @@ async def _get(session: AsyncSession, note_id: uuid.UUID) -> Note:
     return note
 
 
-async def _client_id(session: AsyncSession, note: Note) -> uuid.UUID | None:
+async def _scope(session: AsyncSession, note: Note) -> tuple[uuid.UUID | None, uuid.UUID | None]:
+    """The (client, project) the note's parent belongs to, for the activity timelines."""
     entity = BY_TYPE[note.entity_type]
     parent = await session.get(entity.model, note.entity_id)
-    return entity.client_id_of(parent) if parent else None
+    if parent is None:
+        return None, None
+    return entity.client_id_of(parent), entity.project_id_of(parent)
 
 
 async def update_note(session: AsyncSession, note_id: uuid.UUID, changes: dict[str, Any]) -> Note:
@@ -70,10 +74,11 @@ async def update_note(session: AsyncSession, note_id: uuid.UUID, changes: dict[s
         if key in changes:
             setattr(note, key, changes[key])
     if diff:
+        client_id, project_id = await _scope(session, note)
         activity.record(
             session, entity_type="note", entity_id=note.id, activity_type="updated",
             summary=f"Note edited on {note.entity_type}", changes=diff,
-            client_id=await _client_id(session, note),
+            client_id=client_id, project_id=project_id,
         )  # fmt: skip
     await session.commit()
     return note
@@ -82,8 +87,9 @@ async def update_note(session: AsyncSession, note_id: uuid.UUID, changes: dict[s
 async def delete_note(session: AsyncSession, note_id: uuid.UUID) -> None:
     note = await _get(session, note_id)
     note.deleted_at = clock.now()
+    client_id, project_id = await _scope(session, note)
     activity.record(
         session, entity_type="note", entity_id=note.id, activity_type="deleted",
-        summary=f"Note removed from {note.entity_type}", client_id=await _client_id(session, note),
+        summary=f"Note removed from {note.entity_type}", client_id=client_id, project_id=project_id,
     )  # fmt: skip
     await session.commit()

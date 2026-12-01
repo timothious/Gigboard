@@ -31,12 +31,14 @@ class Activity(IdMixin, Base):
     changes: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     actor: Mapped[str] = mapped_column(String(80), server_default=text("'user'"))
     client_id: Mapped[uuid.UUID | None]
+    project_id: Mapped[uuid.UUID | None]
 
     __table_args__ = (
         CheckConstraint(entity_type_check("entity_type"), name="entity_type"),
         Index("ix_activities_occurred_at_id", text("occurred_at DESC"), text("id DESC")),
         Index("ix_activities_entity", "entity_type", "entity_id", text("occurred_at DESC")),
         Index("ix_activities_client", "client_id", text("occurred_at DESC")),
+        Index("ix_activities_project", "project_id", text("occurred_at DESC")),
         Index("ix_activities_activity_type", "activity_type"),
     )
 

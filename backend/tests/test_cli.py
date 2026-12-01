@@ -1,3 +1,7 @@
+import subprocess
+import sys
+from pathlib import Path
+
 import httpx
 from sqlalchemy import text
 
@@ -23,3 +27,16 @@ async def test_reset_password_revokes_sessions_and_unlocks(api: httpx.AsyncClien
         assert (
             await conn.execute(text("SELECT count(*) FROM audit_log WHERE details->>'via' = 'cli'"))
         ).scalar_one() == 1
+
+
+def test_cli_can_run_several_database_calls_in_one_process() -> None:
+    """Regression: `migrate` runs a query and then a backup in one process, each with its own event loop."""
+    code = "from app import cli; print(cli._run(cli._schema_revision()), cli._run(cli._schema_revision()))"
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).resolve().parent.parent,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == ["0002", "0002"]

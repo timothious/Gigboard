@@ -1,15 +1,23 @@
 import { NavLink } from 'react-router'
-import { Activity, FileText, Settings, Target, Users, type LucideIcon } from 'lucide-react'
+import { Activity, CalendarDays, FileText, FolderKanban, ListTodo, Settings, Target, Users, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib'
 
 const GROUPS: { label: string; items: { to: string; label: string; icon: LucideIcon }[] }[] = [
-  { label: 'Workspace', items: [{ to: '/activity', label: 'Activity', icon: Activity }] },
+  {
+    label: 'Workspace',
+    items: [
+      { to: '/my-tasks', label: 'My Tasks', icon: ListTodo },
+      { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+      { to: '/activity', label: 'Activity', icon: Activity },
+    ],
+  },
   {
     label: 'Business',
     items: [
       { to: '/leads', label: 'Leads', icon: Target },
       { to: '/clients', label: 'Clients', icon: Users },
       { to: '/proposals', label: 'Proposals', icon: FileText },
+      { to: '/projects', label: 'Projects', icon: FolderKanban },
     ],
   },
   { label: 'System', items: [{ to: '/settings', label: 'Settings', icon: Settings }] },

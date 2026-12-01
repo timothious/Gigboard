@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from typing import Any
 
 from sqlalchemy import select
@@ -236,3 +237,16 @@ async def search(session: AsyncSession, q: str, limit: int) -> list[dict[str, An
         {"type": "lead", "id": x.id, "title": x.title, "subtitle": x.company}
         for x in (await session.execute(stmt)).scalars()
     ]
+
+
+async def calendar_items(session: AsyncSession, start: date, end: date) -> list[dict[str, Any]]:
+    stmt = select(Lead).where(
+        Lead.archived_at.is_(None),
+        Lead.status.not_in(CLOSED_STATUSES),
+        Lead.follow_up_date.between(start, end),
+    )
+    return [
+        {"type": "follow_up", "entity_type": "lead", "id": x.id, "title": f"Follow up: {x.title}",
+         "date": x.follow_up_date, "status": x.status}
+        for x in (await session.execute(stmt)).scalars()
+    ]  # fmt: skip

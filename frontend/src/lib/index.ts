@@ -4,7 +4,9 @@ export { configureFormat, formatDate, formatMoney, formatPercent, TIME_ZONES, to
 export { useDebounced, useListParams } from './hooks'
 export { MIN_PASSWORD_LENGTH, optionalAmount, optionalEmail, optionalUrl, text } from './schema'
 export { queryClient, ME_KEY } from './query'
-export { useClientOptions, useCurrencies, usePlatforms, useServiceCategories } from './reference'
+export {
+  useClientOptions, useCurrencies, useMilestones, usePlatforms, useProjectOptions, useServiceCategories,
+} from './reference'
 export { useLogout, useMe, useSettings } from './session'
 export { applyTheme } from './theme'
 export { dismiss, toast, useToasts } from './toast'

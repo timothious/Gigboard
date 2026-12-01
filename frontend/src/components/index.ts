@@ -6,8 +6,13 @@ export { AppShell } from './layout'
 export { NotesPanel } from './NotesPanel'
 export { PageHeader } from './PageHeader'
 export { Pagination } from './Pagination'
+export { ProgressBar } from './ProgressBar'
 export { SearchInput } from './SearchInput'
 export { EmptyState, ErrorState, PageSkeleton } from './StateViews'
 export { StatusBadge } from './StatusBadge'
+export { PRIORITIES, TASK_STATUSES, TaskBoard, TaskDialog, TaskList, useCreateTask, useTask, useTasks } from './tasks'
+export {
+  clock, TimeEntryForm, TimerButton, TimerWidget, useDeleteEntry, useStartTimer, useTimeEntries, useTimer,
+} from './time'
 export { Toaster } from './Toaster'
 export * from './ui'

@@ -17,6 +17,7 @@ class ActivityOut(ResponseModel):
     changes: dict[str, Any] | None
     actor: str
     client_id: uuid.UUID | None
+    project_id: uuid.UUID | None
 
 
 class ActivityPage(ResponseModel):
