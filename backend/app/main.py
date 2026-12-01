@@ -61,7 +61,7 @@ def create_app() -> FastAPI:
     cfg = get_config()
     configure_logging()
     app = FastAPI(
-        title="Gigboard API",
+        title="Gigaboard API",
         lifespan=lifespan,
         docs_url="/api/docs" if cfg.debug else None,
         redoc_url=None,

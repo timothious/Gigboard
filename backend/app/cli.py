@@ -26,7 +26,7 @@ from app.core.security import MIN_PASSWORD_LENGTH, hash_password
 from app.main import ALEMBIC_INI, migration_head
 from app.modules.auth.models import AuditLog, AuthSession, User
 
-BACKUP_PREFIX = "gigboard-"
+BACKUP_PREFIX = "gigaboard-"
 DEFAULT_KEEP = 14
 INCOMING = ".incoming"  # in-flight uploads, never part of a backup
 
@@ -152,7 +152,7 @@ async def _reset_password(new_password: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="gigboard")
+    parser = argparse.ArgumentParser(prog="gigaboard")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="back up (if needed) and apply migrations")
     p_backup = sub.add_parser("backup", help="create a verified backup")

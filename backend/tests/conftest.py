@@ -12,7 +12,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "")
 if not DATABASE_URL.rsplit("/", 1)[-1].endswith("_test"):
     pytest.exit("Set DATABASE_URL to a database whose name ends in _test.", returncode=2)
 os.environ.setdefault("SECRET_KEY", "test-secret-key-test-secret-key-0123")
-os.environ["FILES_DIR"] = tempfile.mkdtemp(prefix="gigboard-test-files-")
+os.environ["FILES_DIR"] = tempfile.mkdtemp(prefix="gigaboard-test-files-")
 
 import httpx  # noqa: E402
 from sqlalchemy import bindparam, text  # noqa: E402

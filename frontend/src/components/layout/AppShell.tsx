@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import { applyTheme, cn, configureFormat, useSettings } from '@/lib'
 import { CommandPalette } from './CommandPalette'
+import { Logo } from './Logo'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -41,10 +42,14 @@ export function AppShell() {
           collapsed && 'lg:w-16',
         )}
       >
-        <div className={cn('flex h-14 items-center px-5 text-lg font-bold text-primary', collapsed && 'lg:justify-center lg:px-0')}>
-          <span className={cn(collapsed && 'lg:hidden')}>Gigboard</span>
-          <span className={cn('hidden', collapsed && 'lg:inline')} aria-hidden>G</span>
-        </div>
+        <Link
+          to="/"
+          aria-label="Gigaboard home"
+          onClick={() => setNavOpen(false)}
+          className={cn('flex h-14 items-center px-4', collapsed && 'lg:justify-center lg:px-0')}
+        >
+          <Logo compact={collapsed} />
+        </Link>
         <Sidebar collapsed={collapsed} onNavigate={() => setNavOpen(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">

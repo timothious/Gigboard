@@ -1,4 +1,4 @@
-# Gigboard frontend
+# Gigaboard frontend
 
 React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router, React Hook Form and Zod.
 
