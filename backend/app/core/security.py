@@ -16,7 +16,7 @@ MIN_PASSWORD_LENGTH = 8
 # NFR-SEC-01: Argon2id, 64 MiB memory, time cost 3, parallelism 1.
 _hasher = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=1)
 # Used to burn equivalent time when the account does not exist.
-DUMMY_HASH = _hasher.hash("gigaboard-dummy-password")
+DUMMY_HASH = _hasher.hash("gigboard-dummy-password")
 
 
 def hash_password(password: str) -> str:

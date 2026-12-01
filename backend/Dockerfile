@@ -15,10 +15,10 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
 
-RUN useradd --system --uid 10001 gigaboard \
+RUN useradd --system --uid 10001 gigboard \
     && mkdir -p /data/files /data/backups \
-    && chown -R gigaboard /data /app
-USER gigaboard
+    && chown -R gigboard /data /app
+USER gigboard
 
 EXPOSE 8000
 # Apply migrations (after an automatic backup when the schema changes), then serve one worker.

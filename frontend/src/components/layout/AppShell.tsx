@@ -44,7 +44,7 @@ export function AppShell() {
       >
         <Link
           to="/"
-          aria-label="Gigaboard home"
+          aria-label="Gigboard home"
           onClick={() => setNavOpen(false)}
           className={cn('flex h-14 items-center px-4', collapsed && 'lg:justify-center lg:px-0')}
         >

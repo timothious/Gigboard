@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { cn } from '@/lib'
 
-/** The Gigaboard mark: a tilted badge holding three board columns and a spark. */
+/** The Gigboard mark: a tilted badge holding three board columns and a spark. */
 export function LogoMark({ className }: { className?: string }) {
   const gradient = `logo-${useId().replace(/:/g, '')}`
   return (
