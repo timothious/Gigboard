@@ -21,6 +21,12 @@ const TONES: Record<string, Tone> = {
   overdue: 'red',
   void: 'neutral',
   received: 'green',
+  idle: 'green',
+  running: 'blue',
+  failed: 'red',
+  needs_reauth: 'amber',
+  pending: 'amber',
+  paused: 'amber',
   reversed: 'red',
 }
 

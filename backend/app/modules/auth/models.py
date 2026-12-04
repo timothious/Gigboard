@@ -10,6 +10,7 @@ from app.core.db import Base, IdMixin, TimestampMixin
 
 AUDIT_EVENTS = (
     "setup", "login_success", "login_failed", "password_changed", "session_revoked", "token_reuse",
+    "integration_connected", "integration_disconnected",
 )  # fmt: skip
 
 

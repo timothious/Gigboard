@@ -26,6 +26,9 @@ from app.modules.calendar.router import router as calendar_router
 from app.modules.clients.router import router as clients_router
 from app.modules.files.router import router as files_router
 from app.modules.finance.router import router as finance_router
+from app.modules.integrations import sync as integration_sync
+from app.modules.integrations.router import public as integrations_public
+from app.modules.integrations.router import router as integrations_router
 from app.modules.leads.router import router as leads_router
 from app.modules.projects.router import router as projects_router
 from app.modules.proposals.router import router as proposals_router
@@ -53,6 +56,7 @@ def migration_head() -> str | None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await integration_sync.reset_stuck()
     scheduler = create_scheduler()
     scheduler.start()
     yield
@@ -119,10 +123,11 @@ def create_app() -> FastAPI:
         return {"status": "ready"}
 
     app.include_router(auth_public, prefix=API_PREFIX)
+    app.include_router(integrations_public, prefix=API_PREFIX)  # the OAuth redirect has no login cookie
     protected = [
         auth_protected, settings_router, reference_router, activity_router, files_router,
         clients_router, leads_router, proposals_router, projects_router, tasks_router, time_router,
-        calendar_router, search_router, finance_router, analytics_router,
+        calendar_router, search_router, finance_router, analytics_router, integrations_router,
     ]  # fmt: skip
     for router in protected:
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_auth)])

@@ -107,7 +107,7 @@ async def test_dashboard_summary(api: httpx.AsyncClient, dataset: dict) -> None:
     assert d["kpis"] == {
         "total_clients": 2, "active_projects": 1, "pending_proposals": 1, "accepted_proposals": 1,
         "completed_projects": 2, "pending_tasks": 2, "overdue_tasks": 1, "monthly_revenue": "998.00",
-        "outstanding": "0.00",
+        "outstanding": "0.00", "pending_review": 0,
     }  # fmt: skip
     assert [(r["key"], r["amount"]) for r in d["revenue_trend"]] == [
         ("2026-07", "0.00"), ("2026-08", "0.00"), ("2026-09", "0.00"),

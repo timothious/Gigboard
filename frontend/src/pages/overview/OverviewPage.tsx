@@ -36,6 +36,7 @@ export function OverviewPage() {
             <StatCard label="Pending tasks" value={d.kpis.pending_tasks} to="/my-tasks" />
             <StatCard label="Overdue tasks" value={d.kpis.overdue_tasks} to="/my-tasks" />
             <StatCard label="Revenue this month" value={money(d.kpis.monthly_revenue)} to="/revenue" />
+            <StatCard label="To review" value={d.kpis.pending_review} to="/review-inbox" note="Imported items waiting" />
             <StatCard label="Outstanding" value={money(d.kpis.outstanding)} to="/invoices?status=sent,partially_paid" note="Unpaid, issued invoices" />
           </div>
           <div className="grid gap-4 lg:grid-cols-3">

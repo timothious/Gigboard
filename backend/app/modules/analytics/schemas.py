@@ -108,6 +108,7 @@ class Kpis(ResponseModel):
     overdue_tasks: int
     monthly_revenue: Decimal
     outstanding: Decimal
+    pending_review: int
 
 
 class Conversion(ResponseModel):

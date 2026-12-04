@@ -69,6 +69,7 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, { body }),
   delete: (path: string) => request<void>('DELETE', path),
+  form: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
   upload: <T>(path: string, file: File) => {
     const form = new FormData()
     form.append('file', file)

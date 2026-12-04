@@ -33,6 +33,7 @@ from app.modules.clients.models import Client
 from app.modules.finance import calc, invoices, revenue
 from app.modules.finance.models import Payment
 from app.modules.finance.schemas import RevenueRow
+from app.modules.integrations.models import PendingRecord
 from app.modules.projects.models import Project
 from app.modules.proposals.models import Proposal
 from app.modules.reference.models import Platform, ServiceCategory
@@ -354,6 +355,7 @@ async def dashboard(session: AsyncSession, *, period: str, tz: str, currency: st
         pending_tasks=await _count(session, *open_work, model=Task),
         overdue_tasks=await _count(session, *open_work, Task.due_date < today, model=Task),
         monthly_revenue=monthly.total, outstanding=outstanding,
+        pending_review=await _count(session, PendingRecord.status == "pending", model=PendingRecord),
     )  # fmt: skip
     trend = await revenue.summary(
         session, start=months_back(today, 6), end=today, basis="cash", group_by="month", currency=currency

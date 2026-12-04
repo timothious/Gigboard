@@ -4,6 +4,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import func, select
 
 from app.core.db import SessionLocal
+from app.modules.integrations import sync as integrations
 from app.modules.proposals import service as proposals
 
 log = logging.getLogger("app.jobs")
@@ -25,4 +26,7 @@ async def expire_proposals() -> None:
 def create_scheduler() -> AsyncIOScheduler:
     scheduler = AsyncIOScheduler()
     scheduler.add_job(expire_proposals, "interval", hours=1, id="expire_proposals", coalesce=True)
+    scheduler.add_job(
+        integrations.poll_due, "interval", minutes=1, id="poll_integrations", coalesce=True, max_instances=1
+    )
     return scheduler

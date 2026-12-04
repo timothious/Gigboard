@@ -1,11 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { NavLink } from 'react-router'
 import {
-  Activity, BarChart3, CalendarDays, FileText, FolderKanban, LayoutDashboard, ListTodo, Receipt, ReceiptText, Settings,
-  Table2, Target, TrendingUp, Users, Wallet, type LucideIcon,
+  Activity, BarChart3, CalendarDays, FileText, FolderKanban, Inbox, LayoutDashboard, ListTodo, Plug, Receipt, ReceiptText,
+  Settings, Table2, Target, TrendingUp, Upload, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
-import { cn } from '@/lib'
+import { api, cn, type Paged, type ReviewItem } from '@/lib'
 
-const GROUPS: { label: string; items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
+const GROUPS: { label: string; items: { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: boolean }[] }[] = [
   {
     label: 'Workspace',
     items: [
@@ -40,7 +41,15 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: LucideI
       { to: '/reports', label: 'Reports', icon: Table2 },
     ],
   },
-  { label: 'System', items: [{ to: '/settings', label: 'Settings', icon: Settings }] },
+  {
+    label: 'System',
+    items: [
+      { to: '/review-inbox', label: 'Review inbox', icon: Inbox, badge: true },
+      { to: '/integrations', label: 'Integrations', icon: Plug },
+      { to: '/import', label: 'Import data', icon: Upload },
+      { to: '/settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ]
 
 interface Props {
@@ -48,7 +57,16 @@ interface Props {
   onNavigate: () => void
 }
 
+/** How many imported items wait for review (FR-006). */
+const usePendingCount = () =>
+  useQuery({
+    queryKey: ['review-inbox', 'count'],
+    queryFn: () => api.get<Paged<ReviewItem>>('/review-inbox', { status: 'pending', page_size: 1 }).then((r) => r.total),
+    refetchInterval: 60_000,
+  }).data ?? 0
+
 export function Sidebar({ collapsed, onNavigate }: Props) {
+  const pending = usePendingCount()
   return (
     <nav aria-label="Main" className="flex-1 overflow-y-auto p-3">
       {GROUPS.map((g) => (
@@ -57,7 +75,7 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
             {g.label}
           </p>
           <ul className="grid gap-0.5">
-            {g.items.map(({ to, label, icon: Icon, end }) => (
+            {g.items.map(({ to, label, icon: Icon, end, badge }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -73,6 +91,9 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
                 >
                   <Icon className="size-4 shrink-0" aria-hidden />
                   <span className={cn(collapsed && 'lg:sr-only')}>{label}</span>
+                  {badge && pending > 0 && (
+                    <span className="ml-auto rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground" aria-label={`${pending} to review`}>{pending}</span>
+                  )}
                 </NavLink>
               </li>
             ))}

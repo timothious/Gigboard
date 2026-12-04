@@ -338,8 +338,9 @@ async def _apply_transition(
 
 
 async def transition(
-    session: AsyncSession, proposal_id: uuid.UUID, body: StatusIn, *, ttl_days: int
+    session: AsyncSession, proposal_id: uuid.UUID, body: StatusIn, *, ttl_days: int, source: str | None = None
 ) -> tuple[Proposal, ProposalEvent]:
+    """source overrides the request's 'manual' for changes applied from the review inbox."""
     proposal = await get(session, proposal_id, lock=True)
     if not transitions.can_transition(proposal.status, body.to_status):
         allowed = sorted(transitions.ALLOWED.get(proposal.status, frozenset()))
@@ -349,7 +350,7 @@ async def transition(
             [{"from": proposal.status, "to": body.to_status, "allowed": allowed}],
         )
     event = await _apply_transition(
-        session, proposal, body.to_status, source=body.source,
+        session, proposal, body.to_status, source=source or body.source,
         occurred_at=body.occurred_at or clock.now(), ttl_days=ttl_days,
         notes=body.notes, amount=body.amount, reason=body.reason,
     )  # fmt: skip
