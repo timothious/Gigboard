@@ -4,7 +4,7 @@ import { api, formatDate, humanize, type Activity, type ActivityPage } from '@/l
 import { EmptyState, ErrorState } from './StateViews'
 import { Badge, Button, Skeleton } from './ui'
 
-const LINKS: Record<string, string> = { lead: '/leads', client: '/clients', proposal: '/proposals' }
+const LINKS: Record<string, string> = { lead: '/leads', client: '/clients', proposal: '/proposals', project: '/projects', invoice: '/invoices' }
 const show = (v: unknown) => {
   const text = v === null || v === undefined ? '—' : String(v)
   return text.length > 80 ? `${text.slice(0, 80)}…` : text

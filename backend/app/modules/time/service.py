@@ -270,7 +270,7 @@ async def report(
     ]  # fmt: skip
 
 
-def _csv_cell(value: Any) -> str:
+def csv_cell(value: Any) -> str:
     """Neutralise spreadsheet formulas in user-entered text (CSV injection)."""
     text = "" if value is None else str(value)
     return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
@@ -295,7 +295,7 @@ async def export_csv(session: AsyncSession, *, start: date, end: date, tz: str) 
         started, ended = entry.started_at.astimezone(zone), entry.ended_at.astimezone(zone)
         writer.writerow(
             [started.date().isoformat(), started.strftime("%H:%M"), ended.strftime("%H:%M"),
-             round((entry.duration_seconds or 0) / 3600, 2), _csv_cell(project_name), _csv_cell(task_title),
-             "yes" if entry.billable else "no", _csv_cell(entry.note)]
+             round((entry.duration_seconds or 0) / 3600, 2), csv_cell(project_name), csv_cell(task_title),
+             "yes" if entry.billable else "no", csv_cell(entry.note)]
         )  # fmt: skip
     return out.getvalue()

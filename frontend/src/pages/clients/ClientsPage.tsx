@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, Checkbox, DataTable, Dialog, PageHeader, Pagination, SearchInput, Select, StatusBadge, type Column } from '@/components'
-import { formatDate, useListParams, type Client } from '@/lib'
+import { formatAmount, formatDate, useListParams, useSettings, type ClientRow } from '@/lib'
 import { useClients } from './api'
 import { ClientForm } from './components'
 
-const columns: Column<Client>[] = [
+const columns = (base: string): Column<ClientRow>[] => [
   {
     key: 'name', header: 'Name', sortKey: 'name',
     cell: (c) => (
@@ -18,6 +18,9 @@ const columns: Column<Client>[] = [
   { key: 'company', header: 'Company', sortKey: 'company', cell: (c) => c.company ?? '—' },
   { key: 'country', header: 'Country', cell: (c) => c.country ?? '—' },
   { key: 'status', header: 'Status', cell: (c) => <StatusBadge status={c.status} /> },
+  { key: 'projects', header: 'Projects', align: 'right', cell: (c) => c.project_count },
+  { key: 'revenue', header: 'Revenue', align: 'right', cell: (c) => formatAmount(c.total_revenue, base) },
+  { key: 'outstanding', header: 'Outstanding', align: 'right', cell: (c) => formatAmount(c.outstanding, base) },
   { key: 'created', header: 'Added', sortKey: 'created_at', cell: (c) => formatDate(c.created_at) },
 ]
 
@@ -25,6 +28,7 @@ export function ClientsPage() {
   const navigate = useNavigate()
   const { params, set, page } = useListParams()
   const [creating, setCreating] = useState(false)
+  const base = useSettings()?.base_currency ?? 'USD'
   const clients = useClients({ ...params, page_size: 25 })
 
   return (
@@ -41,7 +45,7 @@ export function ClientsPage() {
       </div>
       <DataTable
         caption="Clients"
-        columns={columns}
+        columns={columns(base)}
         rows={clients.data?.items}
         rowKey={(c) => c.id}
         loading={clients.isPending}

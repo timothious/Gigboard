@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from app import cli
 from app.core.db import engine
+from app.main import migration_head
 from tests.conftest import BASE, EMAIL, PASSWORD
 
 
@@ -39,4 +40,4 @@ def test_cli_can_run_several_database_calls_in_one_process() -> None:
         cwd=Path(__file__).resolve().parent.parent,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.split() == ["0002", "0002"]
+    assert result.stdout.split() == [migration_head()] * 2

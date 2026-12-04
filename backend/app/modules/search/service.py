@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.clients import service as clients
+from app.modules.finance import invoices
 from app.modules.leads import service as leads
 from app.modules.projects import service as projects
 from app.modules.proposals import service as proposals
@@ -14,6 +15,7 @@ SEARCHERS = {
     "proposal": proposals.search,
     "project": projects.search,
     "task": tasks.search,
+    "invoice": invoices.search,
 }
 
 

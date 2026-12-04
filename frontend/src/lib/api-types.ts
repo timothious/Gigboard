@@ -1422,6 +1422,440 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Invoices */
+        get: operations["list_invoices_api_v1_invoices_get"];
+        put?: never;
+        /** Create Invoice */
+        post: operations["create_invoice_api_v1_invoices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Invoice */
+        get: operations["get_invoice_api_v1_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Invoice */
+        delete: operations["delete_invoice_api_v1_invoices__invoice_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Invoice */
+        patch: operations["patch_invoice_api_v1_invoices__invoice_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/invoices/{invoice_id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue Invoice */
+        post: operations["issue_invoice_api_v1_invoices__invoice_id__issue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{invoice_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Invoice */
+        post: operations["void_invoice_api_v1_invoices__invoice_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoices/{invoice_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Invoice Pdf
+         * @description The PDF stored at issue time; a draft gets a live preview marked DRAFT.
+         */
+        get: operations["invoice_pdf_api_v1_invoices__invoice_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Payments */
+        get: operations["list_payments_api_v1_payments_get"];
+        put?: never;
+        /** Create Payment */
+        post: operations["create_payment_api_v1_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Payment */
+        get: operations["get_payment_api_v1_payments__payment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse Payment */
+        post: operations["reverse_payment_api_v1_payments__payment_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Expenses */
+        get: operations["list_expenses_api_v1_expenses_get"];
+        put?: never;
+        /** Create Expense */
+        post: operations["create_expense_api_v1_expenses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Expense */
+        get: operations["get_expense_api_v1_expenses__expense_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Expense */
+        patch: operations["patch_expense_api_v1_expenses__expense_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/expenses/{expense_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Expense */
+        post: operations["void_expense_api_v1_expenses__expense_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revenue/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue Summary */
+        get: operations["revenue_summary_api_v1_revenue_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/financials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Financials */
+        get: operations["project_financials_api_v1_projects__project_id__financials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard Summary */
+        get: operations["dashboard_summary_api_v1_dashboard_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue Series */
+        get: operations["revenue_series_api_v1_analytics_revenue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/revenue-by-platform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue By Platform */
+        get: operations["revenue_by_platform_api_v1_analytics_revenue_by_platform_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/revenue-by-client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue By Client */
+        get: operations["revenue_by_client_api_v1_analytics_revenue_by_client_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/project-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Values */
+        get: operations["project_values_api_v1_analytics_project_values_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retention */
+        get: operations["retention_api_v1_analytics_retention_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Task Rates */
+        get: operations["task_rates_api_v1_analytics_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hours */
+        get: operations["hours_api_v1_analytics_hours_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/revenue-per-hour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue Per Hour */
+        get: operations["revenue_per_hour_api_v1_analytics_revenue_per_hour_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories */
+        get: operations["categories_api_v1_analytics_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run Report */
+        get: operations["run_report_api_v1_reports__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1506,6 +1940,28 @@ export interface components {
         Body_upload_attachment_api_v1__entity_type___entity_id__attachments_post: {
             /** File */
             file: string;
+        };
+        /** Breakdown */
+        Breakdown: {
+            /** Currency */
+            currency: string;
+            /** Formula */
+            formula: string;
+            /** Total */
+            total: string;
+            /** Items */
+            items: components["schemas"]["BreakdownItem"][];
+        };
+        /** BreakdownItem */
+        BreakdownItem: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Amount */
+            amount: string;
+            /** Share */
+            share: number;
         };
         /** BusinessProfile */
         BusinessProfile: {
@@ -1608,6 +2064,36 @@ export interface components {
             /** Project Id */
             project_id?: string | null;
         };
+        /** Categories */
+        Categories: {
+            /** Currency */
+            currency: string;
+            /** Formula */
+            formula: string;
+            /** Rows */
+            rows: components["schemas"]["CategoryRow"][];
+        };
+        /** CategoryRow */
+        CategoryRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Projects */
+            projects: number;
+            /** Revenue */
+            revenue: string;
+            /** Hours */
+            hours: number;
+            /** Hourly Yield */
+            hourly_yield: string | null;
+            /** Proposals Submitted */
+            proposals_submitted: number;
+            /** Proposals Accepted */
+            proposals_accepted: number;
+            /** Win Rate */
+            win_rate: number | null;
+        };
         /** ChangePasswordIn */
         ChangePasswordIn: {
             /** Current Password */
@@ -1679,6 +2165,12 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Total Revenue */
+            total_revenue: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Project Count */
+            project_count: number;
             /** Contacts */
             contacts: components["schemas"]["ContactOut"][];
         };
@@ -1743,6 +2235,55 @@ export interface components {
             /** Status */
             status?: ("active" | "inactive") | null;
         };
+        /**
+         * ClientRow
+         * @description FR-025: revenue and outstanding are in the base currency, from the stored payment rates.
+         */
+        ClientRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Company */
+            company: string | null;
+            /** Country */
+            country: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Website */
+            website: string | null;
+            /** Acquisition Platform Id */
+            acquisition_platform_id: string | null;
+            /** Acquisition Note */
+            acquisition_note: string | null;
+            /** Default Currency */
+            default_currency: string | null;
+            /** Status */
+            status: string;
+            /** Archived At */
+            archived_at: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Total Revenue */
+            total_revenue: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Project Count */
+            project_count: number;
+        };
         /** ContactCreate */
         ContactCreate: {
             /** Full Name */
@@ -1801,6 +2342,17 @@ export interface components {
             /** Is Primary */
             is_primary?: boolean | null;
         };
+        /** Conversion */
+        Conversion: {
+            /** Submitted */
+            submitted: number;
+            /** Accepted */
+            accepted: number;
+            /** Rate */
+            rate: number | null;
+            /** Formula */
+            formula: string;
+        };
         /** ConversionOut */
         ConversionOut: {
             /** Group By */
@@ -1857,6 +2409,21 @@ export interface components {
             symbol?: string | null;
             /** Is Enabled */
             is_enabled?: boolean | null;
+        };
+        /** DashboardSummary */
+        DashboardSummary: {
+            /** Currency */
+            currency: string;
+            /** Period Start */
+            period_start: string;
+            /** Period End */
+            period_end: string;
+            kpis: components["schemas"]["Kpis"];
+            /** Revenue Trend */
+            revenue_trend: components["schemas"]["RevenueRow"][];
+            conversion: components["schemas"]["Conversion"];
+            /** Revenue By Platform */
+            revenue_by_platform: components["schemas"]["RevenueRow"][];
         };
         /**
          * EntryCreate
@@ -2008,6 +2575,103 @@ export interface components {
             /** Is Tax Deductible */
             is_tax_deductible?: boolean | null;
         };
+        /** ExpenseCreate */
+        ExpenseCreate: {
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Project Id */
+            project_id?: string | null;
+            /** Vendor */
+            vendor?: string | null;
+            /** Description */
+            description?: string | null;
+            amount: components["schemas"]["Money"];
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /**
+             * Is Billable
+             * @default false
+             */
+            is_billable: boolean;
+            /** Fx Rate To Base */
+            fx_rate_to_base?: number | string | null;
+        };
+        /** ExpenseOut */
+        ExpenseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Vendor */
+            vendor: string | null;
+            /** Description */
+            description: string | null;
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Fx Rate To Base */
+            fx_rate_to_base: string;
+            /** Base Amount */
+            base_amount: string;
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /** Is Billable */
+            is_billable: boolean;
+            /** Status */
+            status: string;
+            /** Voided At */
+            voided_at: string | null;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ExpensePatch
+         * @description The amount and currency are fixed at entry; void and re-enter to correct them.
+         */
+        ExpensePatch: {
+            /** Category Id */
+            category_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Vendor */
+            vendor?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Expense Date */
+            expense_date?: string | null;
+            /** Is Billable */
+            is_billable?: boolean | null;
+        };
         /** FromProposalIn */
         FromProposalIn: {
             /** Name */
@@ -2068,6 +2732,201 @@ export interface components {
             note: string | null;
             /** Source */
             source: string;
+        };
+        /** HoursReport */
+        HoursReport: {
+            /** Formula */
+            formula: string;
+            /** Rows */
+            rows: components["schemas"]["HoursRow"][];
+        };
+        /** HoursRow */
+        HoursRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Estimated Hours */
+            estimated_hours: number;
+            /** Actual Hours */
+            actual_hours: number;
+            /** Variance Percent */
+            variance_percent: number | null;
+        };
+        /** InvoiceCreate */
+        InvoiceCreate: {
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Project Id */
+            project_id?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["InvoiceItemIn"][];
+            /**
+             * Discount Amount
+             * @default 0
+             */
+            discount_amount: number | string;
+            /**
+             * Tax Percent
+             * @default 0
+             */
+            tax_percent: number | string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** InvoiceIssue */
+        InvoiceIssue: {
+            /** Issue Date */
+            issue_date?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Fx Rate To Base */
+            fx_rate_to_base?: number | string | null;
+        };
+        /** InvoiceItemIn */
+        InvoiceItemIn: {
+            /** Description */
+            description: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number | string;
+            /** Unit Price */
+            unit_price: number | string;
+        };
+        /** InvoiceItemOut */
+        InvoiceItemOut: {
+            /** Position */
+            position: number;
+            /** Description */
+            description: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Amount */
+            amount: string;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Client Name */
+            client_name: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Status */
+            status: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Issue Date */
+            issue_date: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Currency */
+            currency: string;
+            /** Subtotal */
+            subtotal: string;
+            /** Discount Amount */
+            discount_amount: string;
+            /** Tax Percent */
+            tax_percent: string;
+            /** Tax Amount */
+            tax_amount: string;
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Balance */
+            balance: string;
+            /** Overpaid */
+            overpaid: boolean;
+            /** Fx Rate To Base */
+            fx_rate_to_base: string | null;
+            /** Base Total */
+            base_total: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Pdf Attachment Id */
+            pdf_attachment_id: string | null;
+            /** Voided At */
+            voided_at: string | null;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Items */
+            items: components["schemas"]["InvoiceItemOut"][];
+        };
+        /**
+         * InvoicePatch
+         * @description Only notes may change once an invoice is issued (BR-15).
+         */
+        InvoicePatch: {
+            /** Client Id */
+            client_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Items */
+            items?: components["schemas"]["InvoiceItemIn"][] | null;
+            /** Discount Amount */
+            discount_amount?: number | string | null;
+            /** Tax Percent */
+            tax_percent?: number | string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** Kpis */
+        Kpis: {
+            /** Total Clients */
+            total_clients: number;
+            /** Active Projects */
+            active_projects: number;
+            /** Pending Proposals */
+            pending_proposals: number;
+            /** Accepted Proposals */
+            accepted_proposals: number;
+            /** Completed Projects */
+            completed_projects: number;
+            /** Pending Tasks */
+            pending_tasks: number;
+            /** Overdue Tasks */
+            overdue_tasks: number;
+            /** Monthly Revenue */
+            monthly_revenue: string;
+            /** Outstanding */
+            outstanding: string;
         };
         /** LeadCreate */
         LeadCreate: {
@@ -2360,10 +3219,10 @@ export interface components {
             /** Is Pinned */
             is_pinned?: boolean | null;
         };
-        /** Page[ClientOut] */
-        Page_ClientOut_: {
+        /** Page[ClientRow] */
+        Page_ClientRow_: {
             /** Items */
-            items: components["schemas"]["ClientOut"][];
+            items: components["schemas"]["ClientRow"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -2386,10 +3245,49 @@ export interface components {
             /** Total Pages */
             total_pages: number;
         };
+        /** Page[ExpenseOut] */
+        Page_ExpenseOut_: {
+            /** Items */
+            items: components["schemas"]["ExpenseOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Total Pages */
+            total_pages: number;
+        };
+        /** Page[InvoiceOut] */
+        Page_InvoiceOut_: {
+            /** Items */
+            items: components["schemas"]["InvoiceOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Total Pages */
+            total_pages: number;
+        };
         /** Page[LeadOut] */
         Page_LeadOut_: {
             /** Items */
             items: components["schemas"]["LeadOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Total Pages */
+            total_pages: number;
+        };
+        /** Page[PaymentOut] */
+        Page_PaymentOut_: {
+            /** Items */
+            items: components["schemas"]["PaymentOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -2450,6 +3348,89 @@ export interface components {
             total: number;
             /** Total Pages */
             total_pages: number;
+        };
+        /** PaymentCreate */
+        PaymentCreate: {
+            /** Invoice Id */
+            invoice_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Client Id */
+            client_id?: string | null;
+            /** Platform Id */
+            platform_id?: string | null;
+            amount: components["schemas"]["Money"];
+            /**
+             * Platform Fee
+             * @default 0
+             */
+            platform_fee: number | string;
+            /**
+             * Received Date
+             * Format: date
+             */
+            received_date: string;
+            /** Method */
+            method?: string | null;
+            /** Reference */
+            reference?: string | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Fx Rate To Base */
+            fx_rate_to_base?: number | string | null;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Id */
+            invoice_id: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Platform Id */
+            platform_id: string | null;
+            /** Amount */
+            amount: string;
+            /** Platform Fee */
+            platform_fee: string;
+            /** Net Amount */
+            net_amount: string;
+            /** Currency */
+            currency: string;
+            /** Fx Rate To Base */
+            fx_rate_to_base: string;
+            /** Base Amount */
+            base_amount: string;
+            /**
+             * Received Date
+             * Format: date
+             */
+            received_date: string;
+            /** Method */
+            method: string | null;
+            /** Reference */
+            reference: string | null;
+            /** External Id */
+            external_id: string | null;
+            /** Status */
+            status: string;
+            /** Reversed At */
+            reversed_at: string | null;
+            /** Reversal Reason */
+            reversal_reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** PlatformCreate */
         PlatformCreate: {
@@ -2514,6 +3495,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PlatformValue */
+        PlatformValue: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+            /** Average */
+            average: string;
+        };
         /** Progress */
         Progress: {
             /** Percent */
@@ -2569,6 +3561,32 @@ export interface components {
             external_id?: string | null;
             /** External Url */
             external_url?: string | null;
+        };
+        /** ProjectFinancials */
+        ProjectFinancials: {
+            /** Currency */
+            currency: string;
+            budget: components["schemas"]["MoneyOut"] | null;
+            /** Invoiced */
+            invoiced: string;
+            /** Paid */
+            paid: string;
+            /** Fees */
+            fees: string;
+            /** Expenses */
+            expenses: string;
+            /** Profit */
+            profit: string;
+            /** Margin Percent */
+            margin_percent: number | null;
+            /** Outstanding */
+            outstanding: string;
+            /** Hours */
+            hours: number;
+            /** Revenue Per Hour */
+            revenue_per_hour: string | null;
+            /** Formula */
+            formula: string;
         };
         /** ProjectOut */
         ProjectOut: {
@@ -2649,6 +3667,21 @@ export interface components {
             deadline?: string | null;
             /** Service Category Id */
             service_category_id?: string | null;
+        };
+        /** ProjectValues */
+        ProjectValues: {
+            /** Currency */
+            currency: string;
+            /** Formula */
+            formula: string;
+            /** Count */
+            count: number;
+            /** Average */
+            average: string | null;
+            /** Median */
+            median: string | null;
+            /** By Platform */
+            by_platform: components["schemas"]["PlatformValue"][];
         };
         /** ProposalCreate */
         ProposalCreate: {
@@ -2887,6 +3920,15 @@ export interface components {
             /** Ordered Ids */
             ordered_ids: string[];
         };
+        /** ReportInfo */
+        ReportInfo: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+        };
         /** ReportOut */
         ReportOut: {
             /** Group By */
@@ -2924,6 +3966,75 @@ export interface components {
             non_billable_seconds: number;
             /** Hours */
             hours: number;
+        };
+        /** ReportTable */
+        ReportTable: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+        };
+        /** Retention */
+        Retention: {
+            /** Formula */
+            formula: string;
+            /** Clients */
+            clients: number;
+            /** Repeat Clients */
+            repeat_clients: number;
+            /** Repeat Rate */
+            repeat_rate: number | null;
+            /** Repeat Revenue Share */
+            repeat_revenue_share: number | null;
+            /** Churn Months */
+            churn_months: number;
+            /** Churned Clients */
+            churned_clients: number;
+        };
+        /** RevenuePerHour */
+        RevenuePerHour: {
+            /** Currency */
+            currency: string;
+            /** Formula */
+            formula: string;
+            /** Revenue */
+            revenue: string;
+            /** Hours */
+            hours: number;
+            /** Hourly Rate */
+            hourly_rate: string | null;
+            /** Rows */
+            rows: components["schemas"]["YieldRow"][];
+        };
+        /** RevenueRow */
+        RevenueRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Amount */
+            amount: string;
+        };
+        /** RevenueSummary */
+        RevenueSummary: {
+            /** Basis */
+            basis: string;
+            /** Group By */
+            group_by: string;
+            /** Currency */
+            currency: string;
+            /** Total */
+            total: string;
+            /** Fees */
+            fees: string;
+            /** Formula */
+            formula: string;
+            /** Rows */
+            rows: components["schemas"]["RevenueRow"][];
         };
         /** SearchHit */
         SearchHit: {
@@ -3160,6 +4271,21 @@ export interface components {
             /** Estimated Hours */
             estimated_hours?: number | string | null;
         };
+        /** TaskRates */
+        TaskRates: {
+            /** Formula */
+            formula: string;
+            /** Due */
+            due: number;
+            /** Completed */
+            completed: number;
+            /** On Time */
+            on_time: number;
+            /** Completion Rate */
+            completion_rate: number | null;
+            /** On Time Rate */
+            on_time_rate: number | null;
+        };
         /** TaskStatusOut */
         TaskStatusOut: {
             /**
@@ -3327,6 +4453,24 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** VoidIn */
+        VoidIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** YieldRow */
+        YieldRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Revenue */
+            revenue: string;
+            /** Hours */
+            hours: number;
+            /** Hourly Rate */
+            hourly_rate: string | null;
         };
         /** StatusIn */
         app__modules__projects__schemas__StatusIn: {
@@ -4828,7 +5972,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_ClientOut_"];
+                    "application/json": components["schemas"]["Page_ClientRow_"];
                 };
             };
             /** @description Validation Error */
@@ -7017,6 +8161,1031 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchHit"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_invoices_api_v1_invoices_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                status?: string | null;
+                client_id?: string | null;
+                project_id?: string | null;
+                due_date__lte?: string | null;
+                overdue?: boolean;
+                page?: number;
+                page_size?: number;
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_InvoiceOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_invoice_api_v1_invoices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invoice_api_v1_invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_invoice_api_v1_invoices__invoice_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_invoice_api_v1_invoices__invoice_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_invoice_api_v1_invoices__invoice_id__issue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InvoiceIssue"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_invoice_api_v1_invoices__invoice_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invoice_pdf_api_v1_invoices__invoice_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payments_api_v1_payments_get: {
+        parameters: {
+            query?: {
+                invoice_id?: string | null;
+                project_id?: string | null;
+                client_id?: string | null;
+                platform_id?: string | null;
+                status?: ("received" | "reversed") | null;
+                from?: string | null;
+                to?: string | null;
+                page?: number;
+                page_size?: number;
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_payment_api_v1_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_payment_api_v1_payments__payment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_payment_api_v1_payments__payment_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_expenses_api_v1_expenses_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                project_id?: string | null;
+                category_id?: string | null;
+                status?: ("recorded" | "void") | null;
+                billable?: boolean | null;
+                from?: string | null;
+                to?: string | null;
+                page?: number;
+                page_size?: number;
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ExpenseOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_expense_api_v1_expenses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_expense_api_v1_expenses__expense_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_expense_api_v1_expenses__expense_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpensePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_expense_api_v1_expenses__expense_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenue_summary_api_v1_revenue_summary_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                basis?: "cash" | "accrual";
+                group_by?: "month" | "platform" | "client";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_financials_api_v1_projects__project_id__financials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFinancials"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_summary_api_v1_dashboard_summary_get: {
+        parameters: {
+            query?: {
+                period?: "month" | "quarter" | "year";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenue_series_api_v1_analytics_revenue_get: {
+        parameters: {
+            query?: {
+                granularity?: "month" | "year";
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenue_by_platform_api_v1_analytics_revenue_by_platform_get: {
+        parameters: {
+            query?: {
+                top?: number;
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenue_by_client_api_v1_analytics_revenue_by_client_get: {
+        parameters: {
+            query?: {
+                top?: number;
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_values_api_v1_analytics_project_values_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectValues"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retention_api_v1_analytics_retention_get: {
+        parameters: {
+            query?: {
+                churn_months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Retention"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    task_rates_api_v1_analytics_tasks_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskRates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hours_api_v1_analytics_hours_get: {
+        parameters: {
+            query?: {
+                group_by?: "project" | "category";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HoursReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenue_per_hour_api_v1_analytics_revenue_per_hour_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenuePerHour"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    categories_api_v1_analytics_categories_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Categories"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportInfo"][];
+                };
+            };
+        };
+    };
+    run_report_api_v1_reports__key__get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                format?: "json" | "csv" | "pdf";
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTable"];
                 };
             };
             /** @description Validation Error */

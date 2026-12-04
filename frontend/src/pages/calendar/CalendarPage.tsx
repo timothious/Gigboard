@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Badge, Button, ErrorState, PageHeader, Skeleton, type Tone } from '@/components'
 import { api, cn, formatDate, humanize, todayInTimeZone, useSettings, type CalendarItem } from '@/lib'
 
-const TYPE_TONE: Record<string, Tone> = { task: 'blue', milestone: 'purple', project: 'green', follow_up: 'amber', interview: 'red' }
+const TYPE_TONE: Record<string, Tone> = { task: 'blue', milestone: 'purple', project: 'green', follow_up: 'amber', interview: 'red', invoice: 'neutral' }
 const iso = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400_000)
 
@@ -15,6 +15,7 @@ function link(i: CalendarItem) {
     case 'milestone': return `/projects/${i.project_id}?tab=milestones`
     case 'project': return `/projects/${i.id}`
     case 'follow_up': return `/leads/${i.id}`
+    case 'invoice': return `/invoices/${i.id}`
     default: return `/proposals/${i.id}`
   }
 }
@@ -51,7 +52,7 @@ export function CalendarPage() {
     <>
       <PageHeader
         title="Calendar"
-        description="Task due dates, milestones, deadlines, follow-ups and interviews."
+        description="Task due dates, milestones, deadlines, invoices due, follow-ups and interviews."
         actions={
           <div role="group" aria-label="View" className="flex gap-1">
             {(['month', 'agenda'] as const).map((v) => (

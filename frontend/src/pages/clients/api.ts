@@ -1,13 +1,13 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import {
-  api, type Client, type ClientCreate, type ClientDetail, type Contact, type ContactCreate, type Lead, type Paged,
+  api, type Client, type ClientCreate, type ClientRow, type ClientDetail, type Contact, type ContactCreate, type Lead, type Paged,
   type Project, type Proposal,
 } from '@/lib'
 
 export const useClients = (params: Record<string, string | number | undefined>) =>
   useQuery({
     queryKey: ['clients', 'list', params],
-    queryFn: () => api.get<Paged<Client>>('/clients', params),
+    queryFn: () => api.get<Paged<ClientRow>>('/clients', params),
     placeholderData: keepPreviousData,
   })
 

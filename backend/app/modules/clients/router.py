@@ -15,10 +15,12 @@ from app.modules.clients.schemas import (
     ClientDetail,
     ClientOut,
     ClientPatch,
+    ClientRow,
     ContactCreate,
     ContactOut,
     ContactPatch,
 )
+from app.modules.finance import revenue
 
 router = APIRouter(tags=["clients"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -32,10 +34,18 @@ SORTABLE = {
 }
 
 
+async def _rows(session: AsyncSession, clients: list[Client]) -> list[ClientRow]:
+    financials = await revenue.client_financials(session, [c.id for c in clients])
+    return [
+        ClientRow(**ClientOut.model_validate(c).model_dump(), **financials[c.id].model_dump())
+        for c in clients
+    ]
+
+
 async def _detail(session: AsyncSession, client: Client) -> ClientDetail:
     contacts = await service.list_contacts(session, client.id)
     return ClientDetail(
-        **ClientOut.model_validate(client).model_dump(),
+        **(await _rows(session, [client]))[0].model_dump(),
         contacts=[ContactOut.model_validate(c) for c in contacts],
     )
 
@@ -48,14 +58,14 @@ async def list_clients(
     status: str | None = None,
     acquisition_platform_id: uuid.UUID | None = None,
     include_archived: bool = False,
-) -> Page[ClientOut]:
+) -> Page[ClientRow]:
     stmt = service.list_stmt(
         q=q, status=status, platform_id=acquisition_platform_id, include_archived=include_archived
     )
     stmt = apply_sort(stmt, params.sort, SORTABLE, (Client.name, Client.id))
     rows, total, pages = await paginate(session, stmt, params)
     return Page(
-        items=[ClientOut.model_validate(r[0]) for r in rows],
+        items=await _rows(session, [r[0] for r in rows]),
         page=params.page, page_size=params.page_size, total=total, total_pages=pages,
     )  # fmt: skip
 

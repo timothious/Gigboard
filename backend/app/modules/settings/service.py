@@ -88,3 +88,23 @@ async def put_business_profile(
         )  # fmt: skip
     await session.commit()
     return profile
+
+
+async def allocate_invoice_number(session: AsyncSession, user: User, year: int) -> str:
+    """Next PREFIX-YYYY-NNNN. The counter row is locked until the issuing transaction ends, so
+    concurrent issues cannot share a number and a rollback leaves no gap (BR-15)."""
+    row = (
+        await session.execute(
+            select(Setting)
+            .where(Setting.user_id == user.id, Setting.key == BUSINESS_PROFILE_KEY)
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    profile = BusinessProfile.model_validate(row.value) if row else BusinessProfile()
+    number = f"{profile.invoice_prefix}-{year}-{profile.invoice_next_seq:04d}"
+    profile.invoice_next_seq += 1
+    if row is None:
+        session.add(Setting(user_id=user.id, key=BUSINESS_PROFILE_KEY, value=profile.model_dump()))
+    else:
+        row.value = profile.model_dump()
+    return number

@@ -4,13 +4,14 @@ import {
   PageSkeleton, StatusBadge, TabPanel, Tabs,
 } from '@/components'
 import { useArchiveClient, useClient, useClientLeads, useClientProjects, useClientProposals } from './api'
-import { ArchiveClientButton, ClientForm, ContactsTab, RelatedList } from './components'
+import { ArchiveClientButton, ClientForm, ContactsTab, FinanceTab, RelatedList } from './components'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'contacts', label: 'Contacts' },
   { id: 'proposals', label: 'Proposals' },
   { id: 'projects', label: 'Projects' },
+  { id: 'finance', label: 'Finance' },
   { id: 'leads', label: 'Leads' },
   { id: 'notes', label: 'Notes' },
   { id: 'files', label: 'Files' },
@@ -59,6 +60,7 @@ export function ClientDetailPage() {
           items={projects.data?.items.map((p) => ({ id: p.id, to: `/projects/${p.id}`, title: p.name, status: p.status, date: p.deadline }))}
         />
       </TabPanel>
+      <TabPanel id="finance" value={tab}><FinanceTab client={c} /></TabPanel>
       <TabPanel id="leads" value={tab}>
         <RelatedList
           loading={leads.isPending} error={leads.error} empty="No leads linked to this client."

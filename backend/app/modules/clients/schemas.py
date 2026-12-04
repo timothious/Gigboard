@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
@@ -99,5 +100,13 @@ class ClientOut(ResponseModel):
     updated_at: datetime
 
 
-class ClientDetail(ClientOut):
+class ClientRow(ClientOut):
+    """FR-025: revenue and outstanding are in the base currency, from the stored payment rates."""
+
+    total_revenue: Decimal
+    outstanding: Decimal
+    project_count: int
+
+
+class ClientDetail(ClientRow):
     contacts: list[ContactOut]

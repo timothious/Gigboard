@@ -4,12 +4,13 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.finance import invoices
 from app.modules.leads import service as leads
 from app.modules.projects import service as projects
 from app.modules.proposals import service as proposals
 from app.modules.tasks import service as tasks
 
-TYPES = ("task", "milestone", "project", "follow_up", "interview")
+TYPES = ("task", "milestone", "project", "follow_up", "interview", "invoice")
 
 
 async def items(
@@ -23,6 +24,8 @@ async def items(
         found += await tasks.calendar_items(session, start, end)
     if want & {"milestone", "project"}:
         found += await projects.calendar_items(session, start, end)
+    if "invoice" in want:
+        found += await invoices.calendar_items(session, start, end)
     if "follow_up" in want:
         found += await leads.calendar_items(session, start, end)
     if "interview" in want:

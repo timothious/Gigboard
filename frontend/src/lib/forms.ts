@@ -16,6 +16,10 @@ export const emptyToNull = <T extends Record<string, unknown>>(values: T) =>
     [K in keyof T]: T[K] extends string ? Exclude<T[K], ''> | null : T[K]
   }
 
+/** Drops empty strings so optional fields are simply not sent. */
+export const omitEmpty = <T extends Record<string, unknown>>(values: T) =>
+  Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '')) as Partial<T>
+
 export const toMoney = (amount: string, currency: string) =>
   amount ? { amount, currency } : null
 

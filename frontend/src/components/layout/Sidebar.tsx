@@ -1,11 +1,15 @@
 import { NavLink } from 'react-router'
-import { Activity, CalendarDays, FileText, FolderKanban, ListTodo, Settings, Target, Users, type LucideIcon } from 'lucide-react'
+import {
+  Activity, BarChart3, CalendarDays, FileText, FolderKanban, LayoutDashboard, ListTodo, Receipt, ReceiptText, Settings,
+  Table2, Target, TrendingUp, Users, Wallet, type LucideIcon,
+} from 'lucide-react'
 import { cn } from '@/lib'
 
-const GROUPS: { label: string; items: { to: string; label: string; icon: LucideIcon }[] }[] = [
+const GROUPS: { label: string; items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
   {
     label: 'Workspace',
     items: [
+      { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
       { to: '/my-tasks', label: 'My Tasks', icon: ListTodo },
       { to: '/calendar', label: 'Calendar', icon: CalendarDays },
       { to: '/activity', label: 'Activity', icon: Activity },
@@ -18,6 +22,22 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: LucideI
       { to: '/clients', label: 'Clients', icon: Users },
       { to: '/proposals', label: 'Proposals', icon: FileText },
       { to: '/projects', label: 'Projects', icon: FolderKanban },
+    ],
+  },
+  {
+    label: 'Financials',
+    items: [
+      { to: '/invoices', label: 'Invoices', icon: ReceiptText },
+      { to: '/payments', label: 'Payments', icon: Wallet },
+      { to: '/expenses', label: 'Expenses', icon: Receipt },
+      { to: '/revenue', label: 'Revenue', icon: TrendingUp },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+      { to: '/reports', label: 'Reports', icon: Table2 },
     ],
   },
   { label: 'System', items: [{ to: '/settings', label: 'Settings', icon: Settings }] },
@@ -37,10 +57,11 @@ export function Sidebar({ collapsed, onNavigate }: Props) {
             {g.label}
           </p>
           <ul className="grid gap-0.5">
-            {g.items.map(({ to, label, icon: Icon }) => (
+            {g.items.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
+                  end={end}
                   onClick={onNavigate}
                   title={collapsed ? label : undefined}
                   className={({ isActive }) =>

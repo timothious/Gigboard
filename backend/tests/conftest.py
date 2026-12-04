@@ -45,7 +45,7 @@ SEEDED_EXPENSE_CATEGORIES = [
 ]
 RESET_TABLES = (
     "activities, notes, attachments, taggings, tags, time_entries, task_history, tasks, milestones, "
-    "projects, "
+    "payments, expenses, invoice_items, invoices, projects, "
     "proposal_events, proposal_versions, proposals, leads, contacts, clients, settings, auth_sessions, "
     "audit_log, users, exchange_rates"
 )

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { AppShell, EmptyState, ErrorState, Toaster } from '@/components'
 import { queryClient } from '@/lib'
@@ -24,7 +24,7 @@ const router = createBrowserRouter([
           {
             element: <AppShell />,
             children: [
-              { index: true, element: <Navigate to="/leads" replace /> },
+              { index: true, lazy: async () => ({ Component: (await import('@/pages/overview')).OverviewPage }) },
               page('leads', () => import('@/pages/leads'), 'LeadsPage'),
               page('leads/:id', () => import('@/pages/leads'), 'LeadDetailPage'),
               page('clients', () => import('@/pages/clients'), 'ClientsPage'),
@@ -35,6 +35,13 @@ const router = createBrowserRouter([
               page('calendar', () => import('@/pages/calendar'), 'CalendarPage'),
               page('projects', () => import('@/pages/projects'), 'ProjectsPage'),
               page('projects/:id', () => import('@/pages/projects'), 'ProjectDetailPage'),
+              page('invoices', () => import('@/pages/invoices'), 'InvoicesPage'),
+              page('invoices/:id', () => import('@/pages/invoices'), 'InvoiceDetailPage'),
+              page('payments', () => import('@/pages/payments'), 'PaymentsPage'),
+              page('expenses', () => import('@/pages/expenses'), 'ExpensesPage'),
+              page('revenue', () => import('@/pages/revenue'), 'RevenuePage'),
+              page('analytics', () => import('@/pages/analytics'), 'AnalyticsPage'),
+              page('reports', () => import('@/pages/reports'), 'ReportsPage'),
               page('activity', () => import('@/pages/activity'), 'ActivityPage'),
               page('settings', () => import('@/pages/settings'), 'SettingsPage'),
               { path: '*', element: <EmptyState title="Page not found" /> },

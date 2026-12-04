@@ -41,6 +41,9 @@ export const todayInTimeZone = () => {
 export const formatMoney = (m?: Money | null) =>
   m ? new Intl.NumberFormat(undefined, { style: 'currency', currency: m.currency }).format(Number(m.amount)) : '—'
 
+/** Money from the API's separate amount and currency fields. */
+export const formatAmount = (amount: string, currency: string) => formatMoney({ amount, currency })
+
 export const formatPercent = (rate: number) => `${Math.round(rate * 1000) / 10}%`
 
 /** IANA zones for pickers; the browser list omits plain UTC. */

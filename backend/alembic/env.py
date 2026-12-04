@@ -11,6 +11,7 @@ from app.modules.activity import models as _activity  # noqa: F401
 from app.modules.auth import models as _auth  # noqa: F401
 from app.modules.clients import models as _clients  # noqa: F401
 from app.modules.files import models as _files  # noqa: F401
+from app.modules.finance import models as _finance  # noqa: F401
 from app.modules.leads import models as _leads  # noqa: F401
 from app.modules.projects import models as _projects  # noqa: F401
 from app.modules.proposals import models as _proposals  # noqa: F401

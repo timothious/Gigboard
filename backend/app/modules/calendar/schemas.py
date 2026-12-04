@@ -5,7 +5,7 @@ from app.core.http import ResponseModel
 
 
 class CalendarItem(ResponseModel):
-    type: str  # task, milestone, project, follow_up, interview
+    type: str  # task, milestone, project, follow_up, interview, invoice
     entity_type: str
     id: uuid.UUID
     title: str

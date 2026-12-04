@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import Base
 from app.core.errors import not_found
 from app.modules.clients.models import Client
+from app.modules.finance.models import Expense, Invoice
 from app.modules.leads.models import Lead
 from app.modules.projects.models import Project
 from app.modules.proposals.models import Proposal
@@ -32,6 +33,8 @@ ENTITIES: dict[str, Entity] = {
     "proposals": Entity("proposal", Proposal, lambda o: o.client_id, lambda o: None),
     "projects": Entity("project", Project, lambda o: o.client_id, lambda o: o.id),
     "tasks": Entity("task", Task, lambda o: None, lambda o: o.project_id),
+    "invoices": Entity("invoice", Invoice, lambda o: o.client_id, lambda o: o.project_id),
+    "expenses": Entity("expense", Expense, lambda o: None, lambda o: o.project_id),
 }
 BY_TYPE = {e.type: e for e in ENTITIES.values()}
 

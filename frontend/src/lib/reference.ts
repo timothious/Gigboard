@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
-import type { Client, Currency, Milestone, Paged, Platform, Project, ServiceCategory } from './types'
+import type { Client, Currency, ExpenseCategory, Milestone, Paged, Platform, Project, ServiceCategory } from './types'
 
 const stable = { staleTime: 5 * 60_000 }
 
@@ -11,6 +11,13 @@ export const useServiceCategories = () =>
   useQuery({
     queryKey: ['service-categories'],
     queryFn: () => api.get<ServiceCategory[]>('/service-categories'),
+    ...stable,
+  })
+
+export const useExpenseCategories = () =>
+  useQuery({
+    queryKey: ['expense-categories'],
+    queryFn: () => api.get<ExpenseCategory[]>('/expense-categories'),
     ...stable,
   })
 

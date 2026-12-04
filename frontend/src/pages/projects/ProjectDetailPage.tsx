@@ -5,13 +5,14 @@ import {
 } from '@/components'
 import { formatDate, formatMoney, useClientOptions } from '@/lib'
 import { useArchiveProject, useProject } from './api'
-import { MilestonesTab, OverviewTab, StatusDialog, TasksTab, TimeTab } from './components'
+import { FinancialsTab, MilestonesTab, OverviewTab, StatusDialog, TasksTab, TimeTab } from './components'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'milestones', label: 'Milestones' },
   { id: 'tasks', label: 'Tasks' },
   { id: 'time', label: 'Time' },
+  { id: 'financials', label: 'Financials' },
   { id: 'notes', label: 'Notes' },
   { id: 'files', label: 'Files' },
   { id: 'history', label: 'History' },
@@ -61,6 +62,7 @@ export function ProjectDetailPage() {
       <TabPanel id="milestones" value={tab}><MilestonesTab projectId={id} /></TabPanel>
       <TabPanel id="tasks" value={tab}><TasksTab projectId={id} /></TabPanel>
       <TabPanel id="time" value={tab}><TimeTab project={p} /></TabPanel>
+      <TabPanel id="financials" value={tab}><FinancialsTab project={p} /></TabPanel>
       <TabPanel id="notes" value={tab}><NotesPanel entity="projects" id={id} /></TabPanel>
       <TabPanel id="files" value={tab}><AttachmentsPanel entity="projects" id={id} /></TabPanel>
       <TabPanel id="history" value={tab}><ActivityTimeline path={`/projects/${id}/activities`} /></TabPanel>

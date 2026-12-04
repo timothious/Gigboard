@@ -15,6 +15,13 @@ const TONES: Record<string, Tone> = {
   rejected: 'red',
   expired: 'amber',
   active: 'green',
+  sent: 'blue',
+  partially_paid: 'amber',
+  paid: 'green',
+  overdue: 'red',
+  void: 'neutral',
+  received: 'green',
+  reversed: 'red',
 }
 
 /** Status is always spelled out, never colour alone (NFR-A11Y-01). */

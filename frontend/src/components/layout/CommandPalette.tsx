@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { api, cn, humanize, useDebounced, type SearchHit } from '@/lib'
 import { Dialog, Input } from '../ui'
 
-const ROUTES: Record<string, string> = { lead: '/leads', client: '/clients', proposal: '/proposals', project: '/projects' }
+const ROUTES: Record<string, string> = { lead: '/leads', client: '/clients', proposal: '/proposals', project: '/projects', invoice: '/invoices' }
 /** Tasks have no page of their own: My Tasks opens the task in a dialog. */
 const hitPath = (hit: SearchHit) => (hit.type === 'task' ? `/my-tasks?task=${hit.id}` : `${ROUTES[hit.type]}/${hit.id}`)
 
@@ -39,8 +39,8 @@ function Palette({ onClose }: { onClose: () => void }) {
         aria-expanded={hits.length > 0}
         aria-controls="search-results"
         aria-activedescendant={hits[active] ? `hit-${hits[active].id}` : undefined}
-        aria-label="Search leads, clients, proposals, projects and tasks"
-        placeholder="Search leads, clients, proposals, projects, tasks…"
+        aria-label="Search leads, clients, proposals, projects, invoices and tasks"
+        placeholder="Search leads, clients, proposals, projects, invoices, tasks…"
         value={text}
         onChange={(e) => { setText(e.target.value); setActive(0) }}
       />

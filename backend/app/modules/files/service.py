@@ -92,7 +92,7 @@ def _path_for(sha256: str) -> Path:
 
 
 async def store_upload(
-    session: AsyncSession, entity: Entity, parent: Any, upload: UploadFile, user: User
+    session: AsyncSession, entity: Entity, parent: Any, upload: UploadFile, user: User, *, commit: bool = True
 ) -> Attachment:
     cfg = get_config()
     name = clean_filename(upload.filename)
@@ -144,7 +144,8 @@ async def store_upload(
         client_id=entity.client_id_of(parent),
         project_id=entity.project_id_of(parent),
     )  # fmt: skip
-    await session.commit()
+    if commit:
+        await session.commit()
     return attachment
 
 

@@ -18,12 +18,14 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.jobs import create_scheduler
 from app.modules.activity.router import router as activity_router
+from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.deps import current_auth
 from app.modules.auth.router import protected as auth_protected
 from app.modules.auth.router import public as auth_public
 from app.modules.calendar.router import router as calendar_router
 from app.modules.clients.router import router as clients_router
 from app.modules.files.router import router as files_router
+from app.modules.finance.router import router as finance_router
 from app.modules.leads.router import router as leads_router
 from app.modules.projects.router import router as projects_router
 from app.modules.proposals.router import router as proposals_router
@@ -120,7 +122,7 @@ def create_app() -> FastAPI:
     protected = [
         auth_protected, settings_router, reference_router, activity_router, files_router,
         clients_router, leads_router, proposals_router, projects_router, tasks_router, time_router,
-        calendar_router, search_router,
+        calendar_router, search_router, finance_router, analytics_router,
     ]  # fmt: skip
     for router in protected:
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_auth)])
