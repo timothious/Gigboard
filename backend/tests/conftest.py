@@ -13,10 +13,12 @@ if not DATABASE_URL.rsplit("/", 1)[-1].endswith("_test"):
     pytest.exit("Set DATABASE_URL to a database whose name ends in _test.", returncode=2)
 os.environ.setdefault("SECRET_KEY", "test-secret-key-test-secret-key-0123")
 os.environ["FILES_DIR"] = tempfile.mkdtemp(prefix="gigboard-test-files-")
+os.environ["BACKUP_DIR"] = tempfile.mkdtemp(prefix="gigboard-test-backups-")
 
 import httpx  # noqa: E402
 from sqlalchemy import bindparam, text  # noqa: E402
 
+from app.core import ratelimit  # noqa: E402
 from app.core.db import engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.auth import service as auth_service  # noqa: E402
@@ -79,6 +81,7 @@ async def clean_database() -> AsyncIterator[None]:
         await conn.execute(text("UPDATE platforms SET is_active = true"))
         await conn.execute(text("UPDATE currencies SET is_enabled = true"))
     auth_service.reset_throttle()
+    ratelimit.reset()
     yield
 
 

@@ -3,19 +3,18 @@ import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from functools import lru_cache
-from pathlib import Path
 
-from alembic.config import Config as AlembicConfig
-from alembic.script import ScriptDirectory
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core import ratelimit
 from app.core.config import get_config
 from app.core.db import engine
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, request_id_var
+from app.core.migrations import migration_head
 from app.jobs import create_scheduler
 from app.modules.activity.router import router as activity_router
 from app.modules.analytics.router import router as analytics_router
@@ -35,23 +34,17 @@ from app.modules.proposals.router import router as proposals_router
 from app.modules.reference.router import router as reference_router
 from app.modules.search.router import router as search_router
 from app.modules.settings.router import router as settings_router
+from app.modules.system.router import router as system_router
 from app.modules.tasks.router import router as tasks_router
 from app.modules.time.router import router as time_router
 
 log = logging.getLogger("app.request")
 API_PREFIX = "/api/v1"
-ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
-
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
 }
-
-
-@lru_cache
-def migration_head() -> str | None:
-    return ScriptDirectory.from_config(AlembicConfig(str(ALEMBIC_INI))).get_current_head()
 
 
 @asynccontextmanager
@@ -91,7 +84,16 @@ def create_app() -> FastAPI:
     ) -> Response:
         request_id_var.set(request.headers.get("X-Request-ID") or uuid.uuid4().hex)
         started = time.perf_counter()
-        response = await call_next(request)
+        client = request.client.host if request.client else "unknown"
+        path = request.url.path
+        if path.startswith(API_PREFIX) and not ratelimit.allow(client, request.method, path):
+            response: Response = JSONResponse(
+                {"error": {"code": "rate_limited", "message": "Too many requests. Wait a minute.",
+                           "request_id": request_id_var.get(), "details": []}},
+                status_code=429, headers={"Retry-After": str(ratelimit.WINDOW_SECONDS)},
+            )  # fmt: skip
+        else:
+            response = await call_next(request)
         response.headers["X-Request-ID"] = request_id_var.get() or ""
         for name, value in SECURITY_HEADERS.items():
             response.headers[name] = value
@@ -127,7 +129,7 @@ def create_app() -> FastAPI:
     protected = [
         auth_protected, settings_router, reference_router, activity_router, files_router,
         clients_router, leads_router, proposals_router, projects_router, tasks_router, time_router,
-        calendar_router, search_router, finance_router, analytics_router, integrations_router,
+        calendar_router, search_router, finance_router, analytics_router, integrations_router, system_router,
     ]  # fmt: skip
     for router in protected:
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_auth)])

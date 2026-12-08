@@ -13,6 +13,8 @@ class SettingsPatch(RequestModel):
     date_format: Literal["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY"] | None = None
     week_start: Literal["monday", "sunday"] | None = None
     proposal_ttl_days: Annotated[int, Field(ge=1, le=365)] | None = None
+    backup_encrypt: bool | None = None
+    auto_lock_minutes: Annotated[int, Field(ge=0, le=480)] | None = None  # 0 means never
 
     @field_validator("timezone")
     @classmethod

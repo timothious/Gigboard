@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, LargeBinary, String, Text, func, text
 from sqlalchemy.dialects.postgresql import CITEXT, INET, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,7 +10,8 @@ from app.core.db import Base, IdMixin, TimestampMixin
 
 AUDIT_EVENTS = (
     "setup", "login_success", "login_failed", "password_changed", "session_revoked", "token_reuse",
-    "integration_connected", "integration_disconnected",
+    "integration_connected", "integration_disconnected", "totp_enabled", "totp_disabled", "backup_code_used",
+    "backup", "restore", "export", "wipe",
 )  # fmt: skip
 
 
@@ -23,6 +24,11 @@ class User(IdMixin, TimestampMixin, Base):
     failed_login_count: Mapped[int] = mapped_column(server_default=text("0"))
     locked_until: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]
+    # Optional two-factor login (FR-146): the secret is encrypted; backup codes are stored hashed.
+    totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
+    totp_enabled: Mapped[bool] = mapped_column(server_default=text("false"))
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    backup_codes: Mapped[list[str] | None] = mapped_column(JSONB)
 
     # BR-19: exactly one owner, guaranteed by the database as well as the service.
     __table_args__ = (Index("users_singleton", text("(true)"), unique=True),)

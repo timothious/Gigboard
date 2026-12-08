@@ -52,6 +52,9 @@ export type RevenueSummary = S['RevenueSummary']
 export type RevenueRow = S['RevenueRow']
 export type Breakdown = S['Breakdown']
 export type Integration = S['IntegrationOut']
+export type Backup = S['BackupOut']
+export type AuditEntry = S['AuditOut']
+export type TotpSetup = S['TotpSetupOut']
 export type ReviewItem = S['PendingOut']
 export type SyncLog = S['SyncLogOut']
 export type ImportReport = S['ImportReport']
@@ -87,6 +90,8 @@ export interface Settings {
   date_format: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY'
   week_start: 'monday' | 'sunday'
   proposal_ttl_days: number
+  backup_encrypt: boolean
+  auto_lock_minutes: number
 }
 
 export interface Me {

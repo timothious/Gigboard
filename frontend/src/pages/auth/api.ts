@@ -6,7 +6,7 @@ const signedIn = () => queryClient.refetchQueries({ queryKey: ME_KEY })
 
 export const useLogin = () =>
   useMutation({
-    mutationFn: (body: { email: string; password: string }) => api.post('/auth/login', body),
+    mutationFn: (body: { email: string; password: string; totp_code?: string }) => api.post('/auth/login', body),
     onSuccess: signedIn,
     meta: { inline: true },
   })

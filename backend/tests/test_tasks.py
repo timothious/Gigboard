@@ -15,8 +15,8 @@ async def test_task_crud_and_soft_delete(api: httpx.AsyncClient) -> None:
         api,
         project_id=project["id"],
         priority="high",
-        start_date="2026-12-01",
-        due_date="2026-12-05",
+        start_date="2030-12-01",
+        due_date="2030-12-05",
         estimated_hours=6.5,
     )
     assert task["status"] == "todo" and task["actual_hours"] == 0 and task["overdue"] is False

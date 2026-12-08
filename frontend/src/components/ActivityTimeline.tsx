@@ -62,7 +62,7 @@ export function ActivityTimeline({ path, params }: Props) {
     <div className="grid gap-4">
       {[...days].map(([day, list]) => (
         <section key={day} aria-label={day}>
-          <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{day}</h3>
+          <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{day}</h2>
           <ul className="grid gap-2">{list.map((a) => <Item key={a.id} a={a} />)}</ul>
         </section>
       ))}

@@ -9,9 +9,9 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import clock
+from app.core import clock, crypto
 from app.core.config import get_config
-from app.core.errors import AppError, not_found
+from app.core.errors import AppError, not_found, validation_error
 from app.core.security import (
     DUMMY_HASH,
     create_access_token,
@@ -20,6 +20,7 @@ from app.core.security import (
     new_token,
     verify_password,
 )
+from app.modules.auth import totp
 from app.modules.auth.models import AuditLog, AuthSession, User
 
 MAX_FAILURES = 5
@@ -97,7 +98,7 @@ def issue_access_token(user: User, row: AuthSession) -> str:
 
 
 async def login(
-    session: AsyncSession, request: Request, email: str, password: str
+    session: AsyncSession, request: Request, email: str, password: str, totp_code: str | None = None
 ) -> tuple[User, AuthSession, str]:
     ip = _client_ip(request) or "unknown"
     failures = _ip_failures[ip]
@@ -112,7 +113,13 @@ async def login(
     if user and user.locked_until and user.locked_until > now:
         raise AppError(423, "account_locked", "Too many attempts. Try again later.")
 
-    if not verify_password(user.password_hash if user else DUMMY_HASH, password) or not user:
+    password_ok = verify_password(user.password_hash if user else DUMMY_HASH, password) and user is not None
+    second_factor_ok = True
+    if password_ok and user and user.totp_enabled:  # the second factor is only looked at after the password
+        if not totp_code:
+            raise AppError(401, "totp_required", "Enter the code from your authenticator app.")
+        second_factor_ok = _second_factor(session, request, user, totp_code)
+    if not password_ok or not second_factor_ok or not user:
         failures.append(time.monotonic())
         if user:
             user.failed_login_count += 1
@@ -121,6 +128,8 @@ async def login(
                 user.locked_until = now + timedelta(minutes=minutes)
         audit(session, request, "login_failed")
         await session.commit()
+        if password_ok:
+            raise AppError(401, "invalid_totp", "That code is not valid. Try the current one.")
         raise AppError(401, "unauthenticated", "Invalid email or password.")
 
     user.failed_login_count = 0
@@ -219,6 +228,60 @@ async def change_password(
         .values(revoked_at=clock.now())
     )
     audit(session, request, "password_changed")
+    await session.commit()
+
+
+def _second_factor(session: AsyncSession, request: Request, user: User, code: str) -> bool:
+    """A current authenticator code, or one of the backup codes (each works once)."""
+    secret = (crypto.decrypt(user.totp_secret_enc) or {}).get("secret") if user.totp_secret_enc else None
+    digits = code.strip().replace(" ", "")
+    if secret and digits.isdigit():
+        step = totp.matching_step(secret, digits, clock.now().timestamp(), user.totp_last_step)
+        if step is not None:
+            user.totp_last_step = step
+            return True
+        return False
+    hashed = totp.hash_backup_code(code)
+    if hashed in (user.backup_codes or []):
+        user.backup_codes = [c for c in user.backup_codes or [] if c != hashed]
+        audit(session, request, "backup_code_used", {"remaining": str(len(user.backup_codes))})
+        return True
+    return False
+
+
+async def start_totp(session: AsyncSession, user: User) -> tuple[str, str]:
+    """Stores a new, not yet active secret and returns it with its otpauth:// URI for the QR code."""
+    if user.totp_enabled:
+        raise AppError(409, "conflict", "Two-step sign-in is already on. Turn it off first to change it.")
+    secret = totp.new_secret()
+    user.totp_secret_enc = crypto.encrypt({"secret": secret})
+    await session.commit()
+    return secret, totp.provisioning_uri(secret, user.email)
+
+
+async def enable_totp(session: AsyncSession, request: Request, user: User, code: str) -> list[str]:
+    """Turns two-step sign-in on once the app shows a matching code. Returns the backup codes, once."""
+    secret = (crypto.decrypt(user.totp_secret_enc) or {}).get("secret") if user.totp_secret_enc else None
+    if user.totp_enabled or secret is None:
+        raise AppError(409, "conflict", "Start the setup again.")
+    step = totp.matching_step(secret, code.strip(), clock.now().timestamp(), None)
+    if step is None:
+        raise validation_error("code", "That code does not match.")
+    codes = totp.new_backup_codes()
+    user.totp_enabled, user.totp_last_step = True, step
+    user.backup_codes = [totp.hash_backup_code(c) for c in codes]
+    audit(session, request, "totp_enabled")
+    await session.commit()
+    return codes
+
+
+async def disable_totp(session: AsyncSession, request: Request, user: User, password: str, code: str) -> None:
+    if not user.totp_enabled:
+        return
+    if not verify_password(user.password_hash, password) or not _second_factor(session, request, user, code):
+        raise AppError(401, "unauthenticated", "The password or code is incorrect.")
+    user.totp_enabled, user.totp_secret_enc, user.totp_last_step, user.backup_codes = False, None, None, None
+    audit(session, request, "totp_disabled")
     await session.commit()
 
 

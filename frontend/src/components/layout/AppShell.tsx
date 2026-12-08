@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router'
-import { applyTheme, cn, configureFormat, useSettings } from '@/lib'
+import { applyTheme, cn, configureFormat, useAutoLock, useSettings } from '@/lib'
 import { CommandPalette } from './CommandPalette'
 import { Logo } from './Logo'
 import { Sidebar } from './Sidebar'
@@ -11,6 +11,8 @@ export function AppShell() {
   const [navOpen, setNavOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+
+  useAutoLock(settings?.auto_lock_minutes ?? 0)
 
   // Formatting must be configured before children render their dates.
   if (settings) configureFormat(settings)

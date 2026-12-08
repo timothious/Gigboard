@@ -27,7 +27,7 @@ export function ReportsPage() {
       {reports.isError && <ErrorState message={reports.error.message} onRetry={() => void reports.refetch()} />}
       {reports.data && (
         <>
-          <Tabs tabs={reports.data.map((r) => ({ id: r.key, label: r.title }))} value={key} onChange={(report) => set({ report })} />
+          <Tabs tabs={reports.data.map((r) => ({ id: r.key, label: r.title }))} value={key} panels={false} onChange={(report) => set({ report })} />
           <div className="my-4 flex flex-wrap items-end gap-3">
             <Field label="From"><Input type="date" value={from} max={to} onChange={(e) => set({ from: e.target.value })} /></Field>
             <Field label="To"><Input type="date" value={to} min={from} onChange={(e) => set({ to: e.target.value })} /></Field>

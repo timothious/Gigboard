@@ -1,6 +1,7 @@
 import uuid
 from typing import Annotated
 
+import segno
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +17,7 @@ from app.modules.auth.deps import (
 )
 from app.modules.auth.models import AuthSession, User
 from app.modules.auth.schemas import (
+    BackupCodesOut,
     ChangePasswordIn,
     CsrfOut,
     LoginIn,
@@ -24,6 +26,9 @@ from app.modules.auth.schemas import (
     SessionOut,
     SetupIn,
     SetupStatusOut,
+    TotpCodeIn,
+    TotpDisableIn,
+    TotpSetupOut,
     UserOut,
 )
 from app.modules.settings import service as settings_service
@@ -74,7 +79,7 @@ async def setup(body: SetupIn, request: Request, response: Response, session: Se
 
 @public.post("/auth/login")
 async def login(body: LoginIn, request: Request, response: Response, session: SessionDep) -> LoginOut:
-    user, row, token = await service.login(session, request, body.email, body.password)
+    user, row, token = await service.login(session, request, body.email, body.password, body.totp_code)
     csrf = service.new_csrf_token()
     expires = _set_cookies(response, user, row, token, csrf)
     return LoginOut(user=UserOut.model_validate(user), csrf_token=csrf, access_expires_in=expires)
@@ -143,3 +148,23 @@ async def revoke_session(
     session_id: uuid.UUID, request: Request, auth: CurrentAuthDep, session: SessionDep
 ) -> None:
     await service.revoke_session_family(session, request, auth.user, session_id)
+
+
+@protected.post("/auth/2fa/enroll")
+async def enroll_totp(auth: CurrentAuthDep, session: SessionDep) -> TotpSetupOut:
+    secret, uri = await service.start_totp(session, auth.user)
+    return TotpSetupOut(secret=secret, otpauth_uri=uri, qr_svg=segno.make(uri, error="m").svg_inline(scale=5))
+
+
+@protected.post("/auth/2fa/verify")
+async def verify_totp(
+    body: TotpCodeIn, request: Request, auth: CurrentAuthDep, session: SessionDep
+) -> BackupCodesOut:
+    return BackupCodesOut(backup_codes=await service.enable_totp(session, request, auth.user, body.code))
+
+
+@protected.post("/auth/2fa/disable", status_code=204)
+async def disable_totp(
+    body: TotpDisableIn, request: Request, auth: CurrentAuthDep, session: SessionDep
+) -> None:
+    await service.disable_totp(session, request, auth.user, body.password, body.code)

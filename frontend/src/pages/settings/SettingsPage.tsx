@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { PageHeader, PageSkeleton, TabPanel, Tabs } from '@/components'
 import { useSettings } from '@/lib'
-import { BusinessProfileTab, CurrenciesTab, GeneralTab, ReferenceTab, SecurityTab } from './components'
+import { BusinessProfileTab, CurrenciesTab, DataTab, GeneralTab, ReferenceTab, SecurityTab } from './components'
 
 const TABS = [
   { id: 'general', label: 'General' },
@@ -9,6 +9,7 @@ const TABS = [
   { id: 'currencies', label: 'Currencies & rates' },
   { id: 'reference', label: 'Platforms & categories' },
   { id: 'security', label: 'Security' },
+  { id: 'data', label: 'Data & backups' },
 ]
 
 export function SettingsPage() {
@@ -25,6 +26,7 @@ export function SettingsPage() {
       <TabPanel id="currencies" value={tab}><CurrenciesTab /></TabPanel>
       <TabPanel id="reference" value={tab}><ReferenceTab /></TabPanel>
       <TabPanel id="security" value={tab}><SecurityTab /></TabPanel>
+      <TabPanel id="data" value={tab}><DataTab /></TabPanel>
     </>
   )
 }

@@ -10,9 +10,11 @@ interface Props {
   tabs: TabItem[]
   value: string
   onChange: (id: string) => void
+  /** False when the tabs filter one shared view instead of switching between TabPanels. */
+  panels?: boolean
 }
 
-export function Tabs({ tabs, value, onChange }: Props) {
+export function Tabs({ tabs, value, onChange, panels = true }: Props) {
   const move = (e: KeyboardEvent) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
@@ -30,7 +32,7 @@ export function Tabs({ tabs, value, onChange }: Props) {
           role="tab"
           type="button"
           aria-selected={value === t.id}
-          aria-controls={`panel-${t.id}`}
+          aria-controls={panels ? `panel-${t.id}` : undefined}
           tabIndex={value === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
           className={cn(

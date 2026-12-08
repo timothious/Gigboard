@@ -19,6 +19,26 @@ class SetupIn(RequestModel):
 class LoginIn(RequestModel):
     email: EmailStr
     password: Annotated[str, Field(max_length=256)]
+    totp_code: Annotated[str, Field(max_length=20)] | None = None
+
+
+class TotpCodeIn(RequestModel):
+    code: Annotated[str, Field(min_length=6, max_length=20)]
+
+
+class TotpDisableIn(RequestModel):
+    password: Annotated[str, Field(max_length=256)]
+    code: Annotated[str, Field(min_length=6, max_length=20)]
+
+
+class TotpSetupOut(ResponseModel):
+    secret: str
+    otpauth_uri: str
+    qr_svg: str
+
+
+class BackupCodesOut(ResponseModel):
+    backup_codes: list[str]
 
 
 class ChangePasswordIn(RequestModel):
@@ -30,6 +50,7 @@ class UserOut(ResponseModel):
     id: uuid.UUID
     email: str
     display_name: str
+    totp_enabled: bool
 
 
 class LoginOut(ResponseModel):

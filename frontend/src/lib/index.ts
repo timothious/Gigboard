@@ -7,7 +7,7 @@ export { queryClient, ME_KEY } from './query'
 export {
   useClientOptions, useCurrencies, useExpenseCategories, useMilestones, usePlatforms, useProjectOptions, useServiceCategories,
 } from './reference'
-export { useLogout, useMe, useSettings } from './session'
+export { useAutoLock, useLogout, useMe, useSettings } from './session'
 export { applyTheme } from './theme'
 export { dismiss, toast, useToasts } from './toast'
 export type * from './types'

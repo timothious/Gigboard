@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { Badge, Button, ConfirmButton, Field, Input, Skeleton } from '@/components'
-import { applyApiErrors, formatDate, MIN_PASSWORD_LENGTH } from '@/lib'
-import { useChangePassword, useRevokeSession, useSessions } from '../api'
+import { Badge, Button, ConfirmButton, Field, Input, Select, Skeleton } from '@/components'
+import { applyApiErrors, formatDate, MIN_PASSWORD_LENGTH, useSettings } from '@/lib'
+import { useChangePassword, useRevokeSession, useSessions, useUpdateSettings } from '../api'
+import { AuditLogSection } from './AuditLogSection'
+import { TwoStepSection } from './TwoStepSection'
 
 const schema = z
   .object({
@@ -36,12 +38,31 @@ function PasswordForm() {
   )
 }
 
+const LOCK_CHOICES = [0, 5, 15, 30, 60, 120]
+
+function AutoLock() {
+  const settings = useSettings()
+  const save = useUpdateSettings()
+  return (
+    <section aria-labelledby="lock-h" className="grid max-w-sm gap-2">
+      <h2 id="lock-h" className="font-semibold">Auto-lock</h2>
+      <Field label="Sign out after no activity for" hint="Applies to this browser and every other one.">
+        <Select value={settings?.auto_lock_minutes ?? 0} onChange={(e) => save.mutate({ auto_lock_minutes: Number(e.target.value) })}>
+          {LOCK_CHOICES.map((m) => <option key={m} value={m}>{m === 0 ? 'Never' : `${m} minutes`}</option>)}
+        </Select>
+      </Field>
+    </section>
+  )
+}
+
 export function SecurityTab() {
   const sessions = useSessions()
   const revoke = useRevokeSession()
   return (
     <div className="grid gap-8">
       <PasswordForm />
+      <TwoStepSection />
+      <AutoLock />
       <section aria-labelledby="sess-h" className="grid gap-3">
         <h2 id="sess-h" className="font-semibold">Active sessions</h2>
         {sessions.isPending && <Skeleton className="h-16" />}
@@ -57,6 +78,7 @@ export function SecurityTab() {
           ))}
         </ul>
       </section>
+      <AuditLogSection />
     </div>
   )
 }

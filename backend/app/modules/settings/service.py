@@ -17,6 +17,8 @@ DEFAULTS: dict[str, Any] = {
     "date_format": "YYYY-MM-DD",
     "week_start": "monday",
     "proposal_ttl_days": 30,
+    "backup_encrypt": False,
+    "auto_lock_minutes": 0,
 }
 BUSINESS_PROFILE_KEY = "business_profile"
 

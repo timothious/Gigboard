@@ -55,7 +55,7 @@ export function DataTable<T>({
                     {ariaSort(c) === 'descending' && <ArrowDown className="size-3" aria-hidden />}
                   </button>
                 ) : (
-                  c.header
+                  c.header || <span className="sr-only">Actions</span>
                 )}
               </th>
             ))}

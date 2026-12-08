@@ -47,7 +47,7 @@ export function RevenuePage() {
             <StatCard label={basis === 'cash' ? 'Net received' : 'Invoiced'} value={money(r.total)} />
             {basis === 'cash' && <StatCard label="Platform fees" value={money(r.fees)} note="Already deducted from the net figure." />}
           </div>
-          <Tabs tabs={GROUPS} value={groupBy} onChange={(g) => set({ group_by: g })} />
+          <Tabs tabs={GROUPS} value={groupBy} panels={false} onChange={(g) => set({ group_by: g })} />
           <Card className="grid gap-4">
             {r.rows.length === 0 ? (
               <p className="text-sm text-muted-foreground">No revenue in this period.</p>

@@ -30,7 +30,7 @@ export function ReviewInboxPage() {
   return (
     <>
       <PageHeader title="Review inbox" description="Nothing here changes your leads, proposals or revenue until you accept it." />
-      <Tabs tabs={TABS} value={status} onChange={(s) => { setSelected([]); set({ status: s }) }} />
+      <Tabs tabs={TABS} value={status} panels={false} onChange={(s) => { setSelected([]); set({ status: s }) }} />
       <div className="mt-4 grid gap-3">
         {status === 'pending' && selected.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2 text-sm">

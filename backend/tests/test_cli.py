@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from app import cli
 from app.core.db import engine
-from app.main import migration_head
+from app.core.migrations import migration_head
 from tests.conftest import BASE, EMAIL, PASSWORD
 
 
