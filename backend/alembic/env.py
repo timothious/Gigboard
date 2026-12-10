@@ -16,6 +16,7 @@ from app.modules.integrations import models as _integrations  # noqa: F401
 from app.modules.leads import models as _leads  # noqa: F401
 from app.modules.projects import models as _projects  # noqa: F401
 from app.modules.proposals import models as _proposals  # noqa: F401
+from app.modules.reminders import models as _reminders  # noqa: F401
 from app.modules.reference import models as _reference  # noqa: F401
 from app.modules.settings import models as _settings  # noqa: F401
 from app.modules.tasks import models as _tasks  # noqa: F401

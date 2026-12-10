@@ -33,6 +33,12 @@ export function formatDate(value?: string | null, withTime = false) {
   return withTime && !dateOnly ? `${day} ${p.hour}:${p.minute}` : day
 }
 
+/** The time of day of an instant, in the owner's timezone. */
+export const formatTime = (value: string) => {
+  const p = dateParts(new Date(value), prefs.timeZone)
+  return `${p.hour}:${p.minute}`
+}
+
 export const todayInTimeZone = () => {
   const p = dateParts(new Date(), prefs.timeZone)
   return `${p.year}-${p.month}-${p.day}`

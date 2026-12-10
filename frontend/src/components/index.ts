@@ -2,10 +2,11 @@ export { ActivityTimeline } from './ActivityTimeline'
 export { AttachmentsPanel } from './AttachmentsPanel'
 export { BarChart, BarList, type BarListItem } from './charts'
 export { ConfirmButton } from './ConfirmButton'
+export { CurrencyPicker } from './CurrencyPicker'
 export { DataTable, type Column } from './DataTable'
 export {
-  InvoicesTable, NewInvoiceDialog, PaymentDialog, PaymentsTable, useCreateInvoice, useDeleteInvoice, useExpenses, useInvoice, useInvoices,
-  useIssueInvoice, usePayments, useProjectFinancials, useRecordPayment, useReversePayment, useSaveExpense,
+  InvoicesTable, NewInvoiceDialog, PaymentDialog, PaymentsTable, RateButton, useCreateInvoice, useDeleteInvoice, useExpenses, useInvoice, useInvoices,
+  useIssueInvoice, usePayments, useProjectFinancials, useRecalculateExpense, useRecalculatePayment, useRecordPayment, useReversePayment, useSaveExpense,
   useUpdateInvoice, useVoidExpense, useVoidInvoice,
 } from './finance'
 export { FormulaNote } from './FormulaNote'

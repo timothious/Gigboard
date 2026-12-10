@@ -32,6 +32,7 @@ from app.modules.leads.router import router as leads_router
 from app.modules.projects.router import router as projects_router
 from app.modules.proposals.router import router as proposals_router
 from app.modules.reference.router import router as reference_router
+from app.modules.reminders.router import router as reminders_router
 from app.modules.search.router import router as search_router
 from app.modules.settings.router import router as settings_router
 from app.modules.system.router import router as system_router
@@ -130,6 +131,7 @@ def create_app() -> FastAPI:
         auth_protected, settings_router, reference_router, activity_router, files_router,
         clients_router, leads_router, proposals_router, projects_router, tasks_router, time_router,
         calendar_router, search_router, finance_router, analytics_router, integrations_router, system_router,
+        reminders_router,
     ]  # fmt: skip
     for router in protected:
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_auth)])

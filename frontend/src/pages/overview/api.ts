@@ -1,8 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, type Activity, type ActivityPage, type CalendarItem, type DashboardSummary } from '@/lib'
 
-export const useDashboard = (period: string) =>
-  useQuery({ queryKey: ['dashboard', period], queryFn: () => api.get<DashboardSummary>('/dashboard/summary', { period }) })
+export const useDashboard = (period: string, currency?: string) =>
+  useQuery({
+    queryKey: ['dashboard', period, currency],
+    queryFn: () => api.get<DashboardSummary>('/dashboard/summary', { period, currency }),
+  })
 
 export const useUpcoming = (from: string, to: string) =>
   useQuery({ queryKey: ['calendar', from, to], queryFn: () => api.get<CalendarItem[]>('/calendar', { from, to }) })

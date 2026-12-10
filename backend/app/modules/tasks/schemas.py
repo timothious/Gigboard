@@ -12,6 +12,13 @@ Status = Literal["todo", "in_progress", "in_review", "blocked", "completed"]
 Hours = Annotated[Decimal, Field(ge=0, max_digits=7, decimal_places=2)]
 
 
+class Recurrence(RequestModel):
+    """Repeat every N days, weeks or months: finishing the task creates the next one (FR-079)."""
+
+    every: Annotated[int, Field(ge=1, le=365)] = 1
+    unit: Literal["day", "week", "month"]
+
+
 def _ordered(v: "TaskCreate | TaskPatch") -> "TaskCreate | TaskPatch":
     if v.start_date and v.due_date and v.due_date < v.start_date:
         raise ValueError("due_date must not be before start_date.")
@@ -27,6 +34,10 @@ class TaskCreate(RequestModel):
     start_date: date | None = None
     due_date: date | None = None
     estimated_hours: Hours | None = None
+    recurrence: Recurrence | None = None
+    parent_task_id: uuid.UUID | None = (
+        None  # makes this a subtask; project and milestone then follow the parent
+    )
 
     _check = model_validator(mode="after")(_ordered)
 
@@ -42,6 +53,7 @@ class TaskPatch(RequestModel):
     start_date: date | None = None
     due_date: date | None = None
     estimated_hours: Hours | None = None
+    recurrence: Recurrence | None = None
 
     _check = model_validator(mode="after")(_ordered)
 
@@ -74,6 +86,12 @@ class TaskOut(ResponseModel):
     estimated_hours: float | None
     actual_hours: float
     overdue: bool
+    parent_task_id: uuid.UUID | None
+    recurrence: Recurrence | None
+    subtasks_total: int
+    subtasks_done: int
+    checklist_total: int
+    checklist_done: int
     completed_at: datetime | None
     version: int
     created_at: datetime
@@ -97,3 +115,19 @@ class BoardColumn(ResponseModel):
 
 class TaskStatusOut(TaskOut):
     history_entry: HistoryOut | None
+
+
+class ChecklistItemCreate(RequestModel):
+    title: Annotated[str, Field(min_length=1, max_length=300)]
+
+
+class ChecklistItemPatch(RequestModel):
+    title: Annotated[str, Field(min_length=1, max_length=300)] | None = None
+    done: bool | None = None
+
+
+class ChecklistItemOut(ResponseModel):
+    id: uuid.UUID
+    title: str
+    done: bool
+    position: int

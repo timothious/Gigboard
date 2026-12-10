@@ -13,6 +13,7 @@ from app.core.http import Page, PageParams, apply_sort, paginate, set_etag
 from app.modules.auth.deps import CurrentAuthDep
 from app.modules.files import service as files
 from app.modules.finance import expenses, invoices, payments, revenue
+from app.modules.finance.display import DisplayDep
 from app.modules.finance.models import Expense, Invoice, Payment
 from app.modules.finance.schemas import (
     ExpenseCreate,
@@ -25,6 +26,7 @@ from app.modules.finance.schemas import (
     PaymentCreate,
     PaymentOut,
     ProjectFinancials,
+    RecalculateIn,
     RevenueSummary,
     VoidIn,
 )
@@ -216,6 +218,15 @@ async def get_payment(payment_id: uuid.UUID, session: SessionDep) -> PaymentOut:
     return PaymentOut.model_validate(await payments.get(session, payment_id))
 
 
+@router.post("/payments/{payment_id}/recalculate")
+async def recalculate_payment(
+    payment_id: uuid.UUID, body: RecalculateIn, session: SessionDep, auth: CurrentAuthDep
+) -> PaymentOut:
+    return PaymentOut.model_validate(
+        await payments.recalculate(session, payment_id, body, base_currency=await _base(session, auth))
+    )
+
+
 @router.post("/payments/{payment_id}/reverse")
 async def reverse_payment(payment_id: uuid.UUID, body: VoidIn, session: SessionDep) -> PaymentOut:
     return PaymentOut.model_validate(await payments.reverse(session, payment_id, body.reason))
@@ -277,6 +288,15 @@ async def patch_expense(
     return ExpenseOut.model_validate(expense)
 
 
+@router.post("/expenses/{expense_id}/recalculate")
+async def recalculate_expense(
+    expense_id: uuid.UUID, body: RecalculateIn, session: SessionDep, auth: CurrentAuthDep
+) -> ExpenseOut:
+    return ExpenseOut.model_validate(
+        await expenses.recalculate(session, expense_id, body, base_currency=await _base(session, auth))
+    )
+
+
 @router.post("/expenses/{expense_id}/void")
 async def void_expense(expense_id: uuid.UUID, body: VoidIn, session: SessionDep) -> ExpenseOut:
     return ExpenseOut.model_validate(await expenses.void(session, expense_id, body.reason))
@@ -291,12 +311,13 @@ async def revenue_summary(
     auth: CurrentAuthDep,
     date_from: Annotated[date, Query(alias="from")],
     date_to: Annotated[date, Query(alias="to")],
+    shown: DisplayDep,
     basis: Literal["cash", "accrual"] = "cash",
     group_by: Literal["month", "platform", "client"] = "month",
 ) -> RevenueSummary:
     if date_to < date_from:
         raise AppError(400, "bad_request", "'from' must not be after 'to'.")
-    return await revenue.summary(
+    summary = await revenue.summary(
         session,
         start=date_from,
         end=date_to,
@@ -304,6 +325,7 @@ async def revenue_summary(
         group_by=group_by,
         currency=await _base(session, auth),
     )
+    return shown.apply(summary)
 
 
 @router.get("/projects/{project_id}/financials")

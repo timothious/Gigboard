@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   AttachmentsPanel, Badge, Button, DataTable, Dialog, Field, Input, PageHeader, Pagination, ReasonButton,
-  SearchInput, Select, StatusBadge, useExpenses, useVoidExpense, type Column,
+  RateButton, SearchInput, Select, StatusBadge, useExpenses, useRecalculateExpense, useVoidExpense, type Column,
 } from '@/components'
 import { formatAmount, formatDate, useExpenseCategories, useListParams, useProjectOptions, useSettings, type Expense } from '@/lib'
 import { ExpenseForm } from './components'
@@ -15,6 +15,7 @@ export function ExpensesPage() {
   const projects = new Map(useProjectOptions().data?.map((p) => [p.id, p.name]))
   const expenses = useExpenses({ ...params, page_size: 25 })
   const voidExpense = useVoidExpense()
+  const recalculate = useRecalculateExpense()
   const close = () => setEditing(null)
 
   const columns: Column<Expense>[] = [
@@ -58,6 +59,18 @@ export function ExpensesPage() {
               <p className="text-sm text-muted-foreground">Voided {formatDate(editing.voided_at)}: {editing.void_reason}</p>
             ) : (
               <ExpenseForm expense={editing} onSaved={close} onCancel={close} />
+            )}
+            {editing.status === 'recorded' && editing.currency !== base && (
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Rate {editing.currency} → {base}: {Number(editing.fx_rate_to_base)}</span>
+                <RateButton
+                  currency={editing.currency} base={base} rate={editing.fx_rate_to_base}
+                  onSubmit={async (rate, reason) => {
+                    await recalculate.mutateAsync({ id: editing.id, fx_rate_to_base: rate, reason })
+                    close()
+                  }}
+                />
+              </div>
             )}
             <section aria-label="Receipts">
               <h3 className="mb-2 font-medium">Receipts</h3>

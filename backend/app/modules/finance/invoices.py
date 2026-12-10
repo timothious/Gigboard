@@ -29,7 +29,7 @@ from app.modules.finance.schemas import (
     InvoiceOut,
     InvoicePatch,
 )
-from app.modules.projects.models import Project
+from app.modules.projects.models import Milestone, Project
 from app.modules.reference import service as reference
 from app.modules.settings import service as settings_service
 
@@ -71,9 +71,16 @@ async def to_out(session: AsyncSession, invoices: list[Invoice], today: date) ->
         (await session.execute(select(Client.id, Client.name).where(Client.id.in_(client_ids)))).all()
     )
     items: dict[uuid.UUID, list[InvoiceItemOut]] = defaultdict(list)
-    stmt = select(InvoiceItem).where(InvoiceItem.invoice_id.in_(ids)).order_by(InvoiceItem.position)
-    for item in (await session.execute(stmt)).scalars():
-        items[item.invoice_id].append(InvoiceItemOut.model_validate(item))
+    stmt = (
+        select(InvoiceItem, Milestone.title)
+        .outerjoin(Milestone, Milestone.id == InvoiceItem.milestone_id)
+        .where(InvoiceItem.invoice_id.in_(ids))
+        .order_by(InvoiceItem.position)
+    )
+    for item, milestone_title in (await session.execute(stmt)).all():
+        items[item.invoice_id].append(
+            InvoiceItemOut.model_validate(item).model_copy(update={"milestone_title": milestone_title})
+        )
     computed = {"client_name", "overdue", "paid", "balance", "overpaid", "items"}
     return [
         InvoiceOut(
@@ -108,6 +115,21 @@ async def _check_parties(session: AsyncSession, client_id: uuid.UUID, project_id
             raise validation_error("project_id", "The project must exist and belong to the invoice's client.")
 
 
+async def _check_milestones(
+    session: AsyncSession, project_id: uuid.UUID | None, milestone_ids: list[uuid.UUID]
+) -> None:
+    """A line can bill a milestone only of the invoice's own project."""
+    if not milestone_ids:
+        return
+    if project_id is None:
+        raise validation_error("items", "Choose the invoice's project to bill a milestone.")
+    found = set(
+        (await session.execute(select(Milestone.id).where(Milestone.project_id == project_id))).scalars()
+    )
+    if not set(milestone_ids) <= found:
+        raise validation_error("items", "A line refers to a milestone that is not in the invoice's project.")
+
+
 def _new_rows(invoice_id: uuid.UUID, items: list[InvoiceItemIn]) -> list[InvoiceItem]:
     return [
         InvoiceItem(
@@ -117,6 +139,7 @@ def _new_rows(invoice_id: uuid.UUID, items: list[InvoiceItemIn]) -> list[Invoice
             quantity=i.quantity,
             unit_price=i.unit_price,
             amount=calc.line_amount(i.quantity, i.unit_price),
+            milestone_id=i.milestone_id,
         )  # fmt: skip
         for n, i in enumerate(items, start=1)
     ]
@@ -144,6 +167,7 @@ async def create(session: AsyncSession, body: InvoiceCreate, *, base_currency: s
     currency = body.currency or (project.currency if project else None) or client.default_currency
     currency = currency or base_currency  # BR-24: project, then client, then the base currency
     await _check_currency(session, currency)
+    await _check_milestones(session, body.project_id, [i.milestone_id for i in body.items if i.milestone_id])
     invoice = Invoice(
         client_id=body.client_id, project_id=body.project_id, currency=currency, notes=body.notes
     )
@@ -177,13 +201,22 @@ async def update(
         )
         if "currency" in changes:
             await _check_currency(session, changes["currency"])
+        final_project = changes.get("project_id", invoice.project_id)
         if "items" in changes:
+            await _check_milestones(
+                session, final_project, [i.milestone_id for i in body.items or [] if i.milestone_id]
+            )
             await session.execute(delete(InvoiceItem).where(InvoiceItem.invoice_id == invoice.id))
             rows = _new_rows(invoice.id, body.items or [])
             session.add_all(rows)
             amounts = [r.amount for r in rows]
         else:
-            amounts = [i.amount for i in await _items(session, invoice.id)]
+            existing = await _items(session, invoice.id)
+            if "project_id" in changes:  # the billed milestones must belong to the new project too
+                await _check_milestones(
+                    session, final_project, [i.milestone_id for i in existing if i.milestone_id]
+                )
+            amounts = [i.amount for i in existing]
         for key in ("client_id", "project_id", "currency"):
             if key in changes:
                 setattr(invoice, key, changes[key])

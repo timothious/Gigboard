@@ -3,7 +3,8 @@ import { formatAmount, formatDate, useClientOptions, useSettings, type Payment }
 import { DataTable, type Column } from '../DataTable'
 import { ReasonButton } from '../ReasonButton'
 import { StatusBadge } from '../StatusBadge'
-import { useReversePayment } from './api'
+import { useRecalculatePayment, useReversePayment } from './api'
+import { RateButton } from './RateButton'
 
 interface Props {
   rows?: Payment[]
@@ -19,6 +20,7 @@ interface Props {
 
 export function PaymentsTable({ rows, loading, error, onRetry, sort, onSort, empty, showClient = true }: Props) {
   const reverse = useReversePayment()
+  const recalculate = useRecalculatePayment()
   const base = useSettings()?.base_currency ?? 'USD'
   const clients = new Map(useClientOptions().data?.map((c) => [c.id, c.name]))
   const columns: Column<Payment>[] = [
@@ -35,6 +37,13 @@ export function PaymentsTable({ rows, loading, error, onRetry, sort, onSort, emp
       key: 'actions', header: '', align: 'right',
       cell: (p) =>
         p.status === 'received' && (
+          <span className="inline-flex flex-wrap justify-end gap-1">
+            {p.currency !== base && (
+              <RateButton
+                currency={p.currency} base={base} rate={p.fx_rate_to_base}
+                onSubmit={(rate, reason) => recalculate.mutateAsync({ id: p.id, fx_rate_to_base: rate, reason })}
+              />
+            )}
           <ReasonButton
             title="Reverse payment" confirmLabel="Reverse"
             message="The payment stops counting towards revenue and the invoice balance. It stays on record."
@@ -42,6 +51,7 @@ export function PaymentsTable({ rows, loading, error, onRetry, sort, onSort, emp
           >
             Reverse
           </ReasonButton>
+          </span>
         ),
     },
   ]

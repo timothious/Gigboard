@@ -1,4 +1,4 @@
-import { BarChart, BarList, Card, DataTable, ErrorState, Field, FormulaNote, Input, PageHeader, Skeleton, StatCard, Tabs, type Column } from '@/components'
+import { BarChart, BarList, Card, CurrencyPicker, DataTable, ErrorState, Field, FormulaNote, Input, PageHeader, Skeleton, StatCard, Tabs, type Column } from '@/components'
 import { formatAmount, todayInTimeZone, useListParams, type RevenueRow } from '@/lib'
 import { useRevenue } from './api'
 
@@ -15,7 +15,7 @@ export function RevenuePage() {
   const to = params.to ?? today
   const basis = params.basis === 'accrual' ? 'accrual' : 'cash'
   const groupBy = params.group_by ?? 'month'
-  const revenue = useRevenue({ from, to, basis, group_by: groupBy })
+  const revenue = useRevenue({ from, to, basis, group_by: groupBy, currency: params.currency })
   const r = revenue.data
   const money = (amount: string) => formatAmount(amount, r?.currency ?? 'USD')
 
@@ -38,6 +38,7 @@ export function RevenuePage() {
             </button>
           ))}
         </div>
+        <Field label="Currency"><CurrencyPicker value={params.currency} onChange={(currency) => set({ currency })} /></Field>
       </div>
       {revenue.isError && <ErrorState message={revenue.error.message} onRetry={() => void revenue.refetch()} />}
       {revenue.isPending && <Skeleton className="h-64" />}

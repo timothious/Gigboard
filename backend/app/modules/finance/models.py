@@ -62,6 +62,9 @@ class InvoiceItem(IdMixin, Base):
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), server_default=text("1"))
     unit_price: Mapped[Decimal]
     amount: Mapped[Decimal]
+    # Optional link for milestone billing (FR-064). RESTRICT: an invoiced milestone cannot be deleted,
+    # because the items of an issued invoice are frozen and cannot be cleared.
+    milestone_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("milestones.id", ondelete="RESTRICT"))
 
     __table_args__ = (
         UniqueConstraint("invoice_id", "position"),

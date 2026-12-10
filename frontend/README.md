@@ -31,4 +31,6 @@ Pages are code-split by route. Import shared code from `@/components` and `@/lib
 - Money is a string from the API (never a float); format it with `formatAmount` or `formatMoney`.
 - Every mutation refreshes all queries (`lib/query.ts`); a mutation flagged `meta.inline` shows its errors in its own form instead of a toast.
 - Tabs that only filter one view pass `panels={false}`; tabs that switch panels use `TabPanel`.
+- Calendar items change date through the owning record's normal update route (`pages/calendar/api.ts`); add a type there to make it draggable.
+- Amounts shown in another currency come from the server (`?currency=`): never convert on the client.
 - Pages must pass the axe-core audit (no violations in light or dark): label every control, keep heading levels in order, and give action columns an accessible header (`DataTable` does this).

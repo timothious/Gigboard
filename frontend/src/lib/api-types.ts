@@ -1318,6 +1318,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/{task_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Checklist */
+        get: operations["get_checklist_api_v1_tasks__task_id__checklist_get"];
+        put?: never;
+        /** Add Checklist Item */
+        post: operations["add_checklist_item_api_v1_tasks__task_id__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/checklist/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Checklist Item */
+        delete: operations["delete_checklist_item_api_v1_tasks__task_id__checklist__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Checklist Item */
+        patch: operations["patch_checklist_item_api_v1_tasks__task_id__checklist__item_id__patch"];
+        trace?: never;
+    };
     "/api/v1/time-entries": {
         parameters: {
             query?: never;
@@ -1599,6 +1635,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/{payment_id}/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalculate Payment */
+        post: operations["recalculate_payment_api_v1_payments__payment_id__recalculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/{payment_id}/reverse": {
         parameters: {
             query?: never;
@@ -1650,6 +1703,23 @@ export interface paths {
         head?: never;
         /** Patch Expense */
         patch: operations["patch_expense_api_v1_expenses__expense_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/expenses/{expense_id}/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalculate Expense */
+        post: operations["recalculate_expense_api_v1_expenses__expense_id__recalculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/expenses/{expense_id}/void": {
@@ -2374,6 +2444,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reminders */
+        get: operations["list_reminders_api_v1_reminders_get"];
+        put?: never;
+        /** Create Reminder */
+        post: operations["create_reminder_api_v1_reminders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reminders/{reminder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reminder */
+        get: operations["get_reminder_api_v1_reminders__reminder_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Reminder */
+        delete: operations["delete_reminder_api_v1_reminders__reminder_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Reminder */
+        patch: operations["patch_reminder_api_v1_reminders__reminder_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2742,6 +2849,32 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** ChecklistItemCreate */
+        ChecklistItemCreate: {
+            /** Title */
+            title: string;
+        };
+        /** ChecklistItemOut */
+        ChecklistItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Done */
+            done: boolean;
+            /** Position */
+            position: number;
+        };
+        /** ChecklistItemPatch */
+        ChecklistItemPatch: {
+            /** Title */
+            title?: string | null;
+            /** Done */
+            done?: boolean | null;
         };
         /** ClientCreate */
         ClientCreate: {
@@ -3585,6 +3718,8 @@ export interface components {
             quantity: number | string;
             /** Unit Price */
             unit_price: number | string;
+            /** Milestone Id */
+            milestone_id?: string | null;
         };
         /** InvoiceItemOut */
         InvoiceItemOut: {
@@ -3598,6 +3733,10 @@ export interface components {
             unit_price: string;
             /** Amount */
             amount: string;
+            /** Milestone Id */
+            milestone_id: string | null;
+            /** Milestone Title */
+            milestone_title?: string | null;
         };
         /** InvoiceOut */
         InvoiceOut: {
@@ -4140,6 +4279,19 @@ export interface components {
         Page_ProposalOut_: {
             /** Items */
             items: components["schemas"]["ProposalOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Total Pages */
+            total_pages: number;
+        };
+        /** Page[ReminderOut] */
+        Page_ReminderOut_: {
+            /** Items */
+            items: components["schemas"]["ReminderOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -4784,6 +4936,96 @@ export interface components {
             /** Rate Date */
             rate_date: string | null;
         };
+        /**
+         * RecalculateIn
+         * @description Corrects the exchange rate stored on a payment or expense. The change is logged (BR-07).
+         */
+        RecalculateIn: {
+            /** Fx Rate To Base */
+            fx_rate_to_base: number | string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * Recurrence
+         * @description Repeat every N days, weeks or months: finishing the task creates the next one (FR-079).
+         */
+        Recurrence: {
+            /**
+             * Every
+             * @default 1
+             */
+            every: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "day" | "week" | "month";
+        };
+        /**
+         * ReminderCreate
+         * @description Dates and times are the owner's local ones; the server stores the instant (BR-23).
+         */
+        ReminderCreate: {
+            /** Title */
+            title: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Remind On
+             * Format: date
+             */
+            remind_on: string;
+            /** Remind Time */
+            remind_time?: string | null;
+        };
+        /** ReminderOut */
+        ReminderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Remind On
+             * Format: date
+             */
+            remind_on: string;
+            /** Remind Time */
+            remind_time: string | null;
+            /** All Day */
+            all_day: boolean;
+            /** Done */
+            done: boolean;
+            /** Done At */
+            done_at: string | null;
+            /** Overdue */
+            overdue: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ReminderPatch */
+        ReminderPatch: {
+            /** Title */
+            title?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Remind On */
+            remind_on?: string | null;
+            /** Remind Time */
+            remind_time?: string | null;
+            /** All Day */
+            all_day?: boolean | null;
+            /** Done */
+            done?: boolean | null;
+        };
         /** ReopenIn */
         ReopenIn: {
             /**
@@ -5155,6 +5397,9 @@ export interface components {
             due_date?: string | null;
             /** Estimated Hours */
             estimated_hours?: number | string | null;
+            recurrence?: components["schemas"]["Recurrence"] | null;
+            /** Parent Task Id */
+            parent_task_id?: string | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -5187,6 +5432,17 @@ export interface components {
             actual_hours: number;
             /** Overdue */
             overdue: boolean;
+            /** Parent Task Id */
+            parent_task_id: string | null;
+            recurrence: components["schemas"]["Recurrence"] | null;
+            /** Subtasks Total */
+            subtasks_total: number;
+            /** Subtasks Done */
+            subtasks_done: number;
+            /** Checklist Total */
+            checklist_total: number;
+            /** Checklist Done */
+            checklist_done: number;
             /** Completed At */
             completed_at: string | null;
             /** Version */
@@ -5223,6 +5479,7 @@ export interface components {
             due_date?: string | null;
             /** Estimated Hours */
             estimated_hours?: number | string | null;
+            recurrence?: components["schemas"]["Recurrence"] | null;
         };
         /** TaskRates */
         TaskRates: {
@@ -5270,6 +5527,17 @@ export interface components {
             actual_hours: number;
             /** Overdue */
             overdue: boolean;
+            /** Parent Task Id */
+            parent_task_id: string | null;
+            recurrence: components["schemas"]["Recurrence"] | null;
+            /** Subtasks Total */
+            subtasks_total: number;
+            /** Subtasks Done */
+            subtasks_done: number;
+            /** Checklist Total */
+            checklist_total: number;
+            /** Checklist Done */
+            checklist_done: number;
             /** Completed At */
             completed_at: string | null;
             /** Version */
@@ -8625,6 +8893,7 @@ export interface operations {
                 q?: string | null;
                 project_id?: string | null;
                 milestone_id?: string | null;
+                parent_task_id?: string | null;
                 status__in?: string | null;
                 priority__in?: string | null;
                 due_date__lte?: string | null;
@@ -8913,6 +9182,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_checklist_api_v1_tasks__task_id__checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_checklist_item_api_v1_tasks__task_id__checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_checklist_item_api_v1_tasks__task_id__checklist__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_checklist_item_api_v1_tasks__task_id__checklist__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistItemPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemOut"];
                 };
             };
             /** @description Validation Error */
@@ -9639,6 +10040,41 @@ export interface operations {
             };
         };
     };
+    recalculate_payment_api_v1_payments__payment_id__recalculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecalculateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reverse_payment_api_v1_payments__payment_id__reverse_post: {
         parameters: {
             query?: never;
@@ -9815,6 +10251,41 @@ export interface operations {
             };
         };
     };
+    recalculate_expense_api_v1_expenses__expense_id__recalculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecalculateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     void_expense_api_v1_expenses__expense_id__void_post: {
         parameters: {
             query?: never;
@@ -9857,6 +10328,8 @@ export interface operations {
                 to: string;
                 basis?: "cash" | "accrual";
                 group_by?: "month" | "platform" | "client";
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -9919,6 +10392,8 @@ export interface operations {
         parameters: {
             query?: {
                 period?: "month" | "quarter" | "year";
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -9952,6 +10427,8 @@ export interface operations {
                 granularity?: "month" | "year";
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -9985,6 +10462,8 @@ export interface operations {
                 top?: number;
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -10018,6 +10497,8 @@ export interface operations {
                 top?: number;
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -10050,6 +10531,8 @@ export interface operations {
             query?: {
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -10176,6 +10659,8 @@ export interface operations {
             query?: {
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -10208,6 +10693,8 @@ export interface operations {
             query?: {
                 from?: string | null;
                 to?: string | null;
+                /** @description Display currency */
+                currency?: string | null;
             };
             header?: never;
             path?: never;
@@ -11178,6 +11665,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AuditOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reminders_api_v1_reminders_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                include_done?: boolean;
+                page?: number;
+                page_size?: number;
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReminderOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_reminder_api_v1_reminders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reminder_api_v1_reminders__reminder_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reminder_api_v1_reminders__reminder_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_reminder_api_v1_reminders__reminder_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
                 };
             };
             /** @description Validation Error */

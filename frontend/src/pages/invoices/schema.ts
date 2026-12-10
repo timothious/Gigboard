@@ -12,6 +12,7 @@ export const invoiceSchema = z.object({
       description: text(1000).min(1, 'Describe the line.'),
       quantity: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/, 'Use a number like 1 or 2.5.'),
       unit_price: z.string().regex(AMOUNT_PATTERN, 'Use a number like 100 or 99.50.'),
+      milestone_id: z.string(),
     }),
   ),
 })

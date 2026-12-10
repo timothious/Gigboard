@@ -13,7 +13,7 @@ from app.modules.activity import service as activity
 from app.modules.clients.models import Client
 from app.modules.finance import calc, invoices, rates
 from app.modules.finance.models import Payment
-from app.modules.finance.schemas import PaymentCreate
+from app.modules.finance.schemas import PaymentCreate, RecalculateIn
 from app.modules.projects.models import Project
 from app.modules.reference.models import Platform
 
@@ -134,3 +134,28 @@ def list_stmt(
     if date_to:
         stmt = stmt.where(Payment.received_date <= date_to)
     return stmt
+
+
+async def recalculate(
+    session: AsyncSession, payment_id: uuid.UUID, body: RecalculateIn, *, base_currency: str
+) -> Payment:
+    """BR-07: the stored rate changes only through this explicit, logged action."""
+    payment = await get(session, payment_id, lock=True)
+    if payment.status != "received":
+        raise conflict("invalid_state", "A reversed payment cannot be recalculated.")
+    if payment.currency == base_currency:
+        raise validation_error("fx_rate_to_base", "A payment in the base currency has no exchange rate.")
+    old_rate, old_base = payment.fx_rate_to_base, payment.base_amount
+    payment.fx_rate_to_base = body.fx_rate_to_base.quantize(rates.RATE_STEP)
+    payment.base_amount = calc.to_base(payment.net_amount, body.fx_rate_to_base)
+    activity.record(
+        session, entity_type="payment", entity_id=payment.id, activity_type="rate_recalculated",
+        summary=f"Exchange rate changed to {body.fx_rate_to_base}: {body.reason}",
+        changes={
+            "fx_rate_to_base": {"old": str(old_rate), "new": str(payment.fx_rate_to_base)},
+            "base_amount": {"old": str(old_base), "new": str(payment.base_amount)},
+        },
+        client_id=payment.client_id, project_id=payment.project_id,
+    )  # fmt: skip
+    await session.commit()
+    return payment

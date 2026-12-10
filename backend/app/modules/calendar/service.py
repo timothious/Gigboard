@@ -8,9 +8,10 @@ from app.modules.finance import invoices
 from app.modules.leads import service as leads
 from app.modules.projects import service as projects
 from app.modules.proposals import service as proposals
+from app.modules.reminders import service as reminders
 from app.modules.tasks import service as tasks
 
-TYPES = ("task", "milestone", "project", "follow_up", "interview", "invoice")
+TYPES = ("task", "milestone", "project", "follow_up", "interview", "invoice", "reminder")
 
 
 async def items(
@@ -24,6 +25,8 @@ async def items(
         found += await tasks.calendar_items(session, start, end)
     if want & {"milestone", "project"}:
         found += await projects.calendar_items(session, start, end)
+    if "reminder" in want:
+        found += await reminders.calendar_items(session, start, end, tz)
     if "invoice" in want:
         found += await invoices.calendar_items(session, start, end)
     if "follow_up" in want:

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { NavLink } from 'react-router'
 import {
-  Activity, BarChart3, CalendarDays, FileText, FolderKanban, Inbox, LayoutDashboard, ListTodo, Plug, Receipt, ReceiptText,
+  Activity, BarChart3, CalendarDays, Clock, FileText, FolderKanban, Inbox, LayoutDashboard, ListTodo, Plug, Receipt, ReceiptText,
   Settings, Table2, Target, TrendingUp, Upload, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { api, cn, type Paged, type ReviewItem } from '@/lib'
@@ -13,6 +13,7 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: LucideI
       { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
       { to: '/my-tasks', label: 'My Tasks', icon: ListTodo },
       { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+      { to: '/time', label: 'Time reports', icon: Clock },
       { to: '/activity', label: 'Activity', icon: Activity },
     ],
   },

@@ -14,6 +14,7 @@ from app.modules.finance.models import Expense, Invoice
 from app.modules.leads.models import Lead
 from app.modules.projects.models import Project
 from app.modules.proposals.models import Proposal
+from app.modules.reminders.models import Reminder
 from app.modules.tasks.models import Task
 
 ModelClass = type[Base]
@@ -35,6 +36,7 @@ ENTITIES: dict[str, Entity] = {
     "tasks": Entity("task", Task, lambda o: None, lambda o: o.project_id),
     "invoices": Entity("invoice", Invoice, lambda o: o.client_id, lambda o: o.project_id),
     "expenses": Entity("expense", Expense, lambda o: None, lambda o: o.project_id),
+    "reminders": Entity("reminder", Reminder, lambda o: None, lambda o: None),
 }
 BY_TYPE = {e.type: e for e in ENTITIES.values()}
 

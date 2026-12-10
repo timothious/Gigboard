@@ -22,6 +22,7 @@ from app.modules.analytics.schemas import (
 )
 from app.modules.auth.deps import CurrentAuthDep
 from app.modules.finance import revenue
+from app.modules.finance.display import DisplayDep
 from app.modules.finance.schemas import RevenueSummary
 from app.modules.settings import service as settings_service
 
@@ -70,46 +71,67 @@ def _trailing_year(period: Period, cfg: Settings) -> tuple[date, date]:
 
 @router.get("/dashboard/summary")
 async def dashboard_summary(
-    session: SessionDep, cfg: SettingsDep, period: Literal["month", "quarter", "year"] = "month"
+    session: SessionDep,
+    cfg: SettingsDep,
+    shown: DisplayDep,
+    period: Literal["month", "quarter", "year"] = "month",
 ) -> DashboardSummary:
-    return await service.dashboard(session, period=period, tz=cfg.tz, currency=cfg.currency)
+    return shown.apply(await service.dashboard(session, period=period, tz=cfg.tz, currency=cfg.currency))
 
 
 @router.get("/analytics/revenue")
 async def revenue_series(
-    session: SessionDep, cfg: SettingsDep, period: PeriodDep, granularity: Literal["month", "year"] = "month"
+    session: SessionDep,
+    cfg: SettingsDep,
+    period: PeriodDep,
+    shown: DisplayDep,
+    granularity: Literal["month", "year"] = "month",
 ) -> RevenueSummary:
     start, end = _trailing_year(period, cfg)
-    return await revenue.summary(
+    summary = await revenue.summary(
         session, start=start, end=end, basis="cash", group_by=granularity, currency=cfg.currency
     )
+    return shown.apply(summary)
 
 
 @router.get("/analytics/revenue-by-platform")
 async def revenue_by_platform(
-    session: SessionDep, cfg: SettingsDep, period: PeriodDep, top: Annotated[int, Query(ge=1, le=20)] = 5
+    session: SessionDep,
+    cfg: SettingsDep,
+    period: PeriodDep,
+    shown: DisplayDep,
+    top: Annotated[int, Query(ge=1, le=20)] = 5,
 ) -> Breakdown:
     start, end = _trailing_year(period, cfg)
-    return await service.breakdown(
+    result = await service.breakdown(
         session, group_by="platform", start=start, end=end, top=top, currency=cfg.currency
     )
+    return shown.apply(result)
 
 
 @router.get("/analytics/revenue-by-client")
 async def revenue_by_client(
-    session: SessionDep, cfg: SettingsDep, period: PeriodDep, top: Annotated[int, Query(ge=1, le=20)] = 5
+    session: SessionDep,
+    cfg: SettingsDep,
+    period: PeriodDep,
+    shown: DisplayDep,
+    top: Annotated[int, Query(ge=1, le=20)] = 5,
 ) -> Breakdown:
     start, end = _trailing_year(period, cfg)
-    return await service.breakdown(
+    result = await service.breakdown(
         session, group_by="client", start=start, end=end, top=top, currency=cfg.currency
     )
+    return shown.apply(result)
 
 
 @router.get("/analytics/project-values")
-async def project_values(session: SessionDep, cfg: SettingsDep, period: PeriodDep) -> ProjectValues:
-    return await service.project_values(
+async def project_values(
+    session: SessionDep, cfg: SettingsDep, period: PeriodDep, shown: DisplayDep
+) -> ProjectValues:
+    values = await service.project_values(
         session, start=period.start, end=period.end, tz=cfg.tz, currency=cfg.currency
     )
+    return shown.apply(values)
 
 
 @router.get("/analytics/retention")
@@ -130,17 +152,23 @@ async def hours(
 
 
 @router.get("/analytics/revenue-per-hour")
-async def revenue_per_hour(session: SessionDep, cfg: SettingsDep, period: PeriodDep) -> RevenuePerHour:
-    return await service.revenue_per_hour(
+async def revenue_per_hour(
+    session: SessionDep, cfg: SettingsDep, period: PeriodDep, shown: DisplayDep
+) -> RevenuePerHour:
+    result = await service.revenue_per_hour(
         session, start=period.start, end=period.end, tz=cfg.tz, currency=cfg.currency
     )
+    return shown.apply(result)
 
 
 @router.get("/analytics/categories")
-async def categories(session: SessionDep, cfg: SettingsDep, period: PeriodDep) -> Categories:
-    return await service.categories(
+async def categories(
+    session: SessionDep, cfg: SettingsDep, period: PeriodDep, shown: DisplayDep
+) -> Categories:
+    result = await service.categories(
         session, start=period.start, end=period.end, tz=cfg.tz, currency=cfg.currency
     )
+    return shown.apply(result)
 
 
 @router.get("/reports")

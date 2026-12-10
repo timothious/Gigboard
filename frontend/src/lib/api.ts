@@ -58,7 +58,9 @@ async function request<T>(method: string, path: string, opts: Options = {}, retr
   const data = await res.json().catch(() => null)
   if (!res.ok) {
     const e = data?.error
-    throw new ApiError(res.status, e?.code ?? 'error', e?.message ?? res.statusText, e?.details)
+    // "Request validation failed." says little: when the server names what is wrong, show that.
+    const message = e?.code === 'validation_error' && e.details?.[0]?.message ? e.details[0].message : (e?.message ?? res.statusText)
+    throw new ApiError(res.status, e?.code ?? 'error', message, e?.details)
   }
   return data as T
 }

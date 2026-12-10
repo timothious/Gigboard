@@ -238,7 +238,7 @@ async def test_revenue_per_hour_and_categories(api: httpx.AsyncClient, dataset: 
 
 async def test_reports(api: httpx.AsyncClient, dataset: dict) -> None:
     assert {r["key"] for r in (await api.get(f"{BASE}/reports")).json()} == {
-        "revenue", "payments", "expenses", "invoices",
+        "revenue", "payments", "expenses", "invoices", "tax",
     }  # fmt: skip
     q = {"from": "2026-10-01", "to": "2026-12-31"}
     revenue = (await api.get(f"{BASE}/reports/revenue", params=q)).json()
@@ -251,7 +251,7 @@ async def test_reports(api: httpx.AsyncClient, dataset: dict) -> None:
     assert csv.headers["content-type"].startswith("text/csv") and csv.text.splitlines()[0].startswith(
         "Month,"
     )
-    for key in ("revenue", "payments", "expenses", "invoices"):
+    for key in ("revenue", "payments", "expenses", "invoices", "tax"):
         pdf = await api.get(f"{BASE}/reports/{key}", params={**q, "format": "pdf"})
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-"), key
     assert (await api.get(f"{BASE}/reports/nope", params=q)).status_code == 404

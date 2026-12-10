@@ -50,6 +50,20 @@ only move forward; to go back, restore that backup with the previous version of 
 4. Enter the client id and secret in Gigboard, then *Connect to Google*. Access is read-only; nothing is sent,
    changed or deleted in your mailbox. Imported emails wait in the Review inbox until you accept them.
 
+## Planner and finance notes
+
+- **Repeating tasks:** set *Repeats* on a task. Finishing it (tick it, or drag it to Completed) creates the next one: the same
+  title, notes, estimate and an unchecked copy of the checklist, due one interval after the old due date (or the next interval
+  after today if you finished late). Reopening a finished task does not remove the one already created.
+- **Subtasks** have one level and follow their parent's project and milestone. Deleting the parent deletes them; tracked time is kept.
+- **Calendar:** drag a task, milestone, project deadline, lead follow-up or reminder to another day to change its date.
+  Invoices and interviews do not move this way. Reminders are yours: add them from the calendar; done ones leave it.
+- **Changing an exchange rate:** Payments and Expenses have *Change rate*. It asks for a reason and writes the old and new rate to
+  the record's history. An issued invoice's rate cannot change: void it and issue a new one.
+- **Other currencies:** the currency picker on Overview, Revenue and Analytics converts totals with the latest rate you have stored
+  in Settings → Currencies & rates (in either direction). Without a rate it says so.
+- **Tax summary:** Reports → Tax summary gives tax charged, money received and expenses by month. It is informational, not tax advice.
+
 ## Security
 
 - Two-step sign-in: Settings → Security. Keep the backup codes; each works once.

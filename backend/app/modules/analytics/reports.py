@@ -4,6 +4,7 @@ import csv
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from io import StringIO
 
 from sqlalchemy import select
@@ -105,18 +106,42 @@ async def _invoices(
     return ["Number", "Client", "Issued", "Due", "Status", "Currency", "Total", "Paid", "Balance"], rows
 
 
+async def _tax(
+    session: AsyncSession, start: date, end: date, currency: str
+) -> tuple[list[str], list[list[str]]]:
+    months = await revenue.tax_summary(session, start, end)
+    keys = ("invoiced", "tax", "received", "expenses", "deductible")
+    rows = [[m["month"], *(f"{m[k]:.2f}" for k in keys)] for m in months]
+    totals = [f"{sum((m[k] for m in months), Decimal(0)):.2f}" for k in keys]
+    columns = [
+        "Month",
+        f"Invoiced ({currency})",
+        "Tax charged",
+        "Received (net)",
+        "Expenses",
+        "Tax-deductible expenses",
+    ]
+    return columns, rows + [["Total", *totals]]
+
+
 REPORTS: dict[str, Report] = {
     "revenue": Report("Revenue by month", "Net payments received per month, in the base currency.", _revenue),
     "payments": Report(
         "Payments", "Every payment received in the period, including reversed ones.", _payments
     ),
     "expenses": Report("Expenses", "Every expense dated in the period, including void ones.", _expenses),
+    "tax": Report(
+        "Tax summary",
+        "Tax charged on invoices, money received and expenses by month, in the base currency. "
+        "Informational only; not tax advice.",
+        _tax,
+    ),
     "invoices": Report(
         "Invoices", "Invoices issued in the period with paid and outstanding amounts.", _invoices
     ),
 }
 # The first column or two are text; the rest are right-aligned numbers in the PDF.
-NUMERIC_FROM = {"revenue": 1, "payments": 5, "expenses": 6, "invoices": 6}
+NUMERIC_FROM = {"revenue": 1, "payments": 5, "expenses": 6, "invoices": 6, "tax": 1}
 
 
 def listing() -> list[ReportInfo]:

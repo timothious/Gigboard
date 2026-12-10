@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { BarChart, BarList, Select } from '@/components'
 import { formatAmount, formatPercent } from '@/lib'
-import { useBreakdown, useRevenueSeries } from '../api'
+import { useBreakdown, useRevenueSeries, type Period } from '../api'
 import { Panel } from './Panel'
 
-type Period = { from?: string; to?: string }
 
 export function RevenueSeriesPanel({ period }: { period: Period }) {
   const [granularity, setGranularity] = useState('month')

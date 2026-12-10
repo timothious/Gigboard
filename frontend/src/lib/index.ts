@@ -1,6 +1,6 @@
 export { api, ApiError } from './api'
 export { applyApiErrors, AMOUNT_PATTERN, emptyToNull, fromMoney, omitEmpty, toMoney } from './forms'
-export { configureFormat, formatAmount, formatDate, formatMoney, formatPercent, TIME_ZONES, todayInTimeZone } from './format'
+export { configureFormat, formatAmount, formatDate, formatTime, formatMoney, formatPercent, TIME_ZONES, todayInTimeZone } from './format'
 export { useDebounced, useListParams } from './hooks'
 export { MIN_PASSWORD_LENGTH, optionalAmount, optionalEmail, optionalRate, optionalUrl, text } from './schema'
 export { queryClient, ME_KEY } from './query'

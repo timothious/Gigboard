@@ -1,9 +1,8 @@
 import { Card, StatCard } from '@/components'
 import { formatAmount, formatPercent } from '@/lib'
-import { useCategories, useRevenuePerHour } from '../api'
+import { useCategories, useRevenuePerHour, type Period } from '../api'
 import { Panel } from './Panel'
 
-type Period = { from?: string; to?: string }
 
 export function RevenuePerHourPanel({ period }: { period: Period }) {
   const { data, isPending, error } = useRevenuePerHour(period)

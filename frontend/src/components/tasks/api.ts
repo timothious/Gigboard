@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { api, type BoardColumn, type Paged, type Task, type TaskCreate } from '@/lib'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, type BoardColumn, type ChecklistItem, type Paged, type Task, type TaskCreate } from '@/lib'
 
 export const TASK_STATUSES = ['todo', 'in_progress', 'in_review', 'blocked', 'completed']
 export const PRIORITIES = ['low', 'medium', 'high', 'urgent']
@@ -48,3 +48,31 @@ export const useDeleteTask = () =>
     mutationFn: (v: { id: string; confirm?: boolean }) => api.delete(`/tasks/${v.id}${v.confirm ? '?confirm=true' : ''}`),
     meta: { success: 'Task deleted' },
   })
+
+export const useSubtasks = (taskId: string) =>
+  useQuery({
+    queryKey: ['tasks', taskId, 'subtasks'],
+    queryFn: () => api.get<Paged<Task>>('/tasks', { parent_task_id: taskId, page_size: 100, sort: 'created_at' }).then((r) => r.items),
+  })
+
+export const useChecklist = (taskId: string) =>
+  useQuery({ queryKey: ['tasks', taskId, 'checklist'], queryFn: () => api.get<ChecklistItem[]>(`/tasks/${taskId}/checklist`) })
+
+export const useAddChecklistItem = (taskId: string) =>
+  useMutation({ mutationFn: (title: string) => api.post<ChecklistItem>(`/tasks/${taskId}/checklist`, { title }) })
+
+export const useUpdateChecklistItem = (taskId: string) => {
+  const client = useQueryClient()
+  const key = ['tasks', taskId, 'checklist']
+  return useMutation({
+    mutationFn: (v: { id: string; done?: boolean; title?: string }) =>
+      api.patch<ChecklistItem>(`/tasks/${taskId}/checklist/${v.id}`, { done: v.done, title: v.title }),
+    // Ticking a box should feel instant: show the new state now, the refetch confirms or corrects it.
+    onMutate: (v) => {
+      client.setQueryData<ChecklistItem[]>(key, (items) => items?.map((i) => (i.id === v.id ? { ...i, ...(v.done !== undefined && { done: v.done }) } : i)))
+    },
+  })
+}
+
+export const useDeleteChecklistItem = (taskId: string) =>
+  useMutation({ mutationFn: (id: string) => api.delete(`/tasks/${taskId}/checklist/${id}`) })

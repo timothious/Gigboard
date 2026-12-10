@@ -4,6 +4,7 @@ import { cn, formatDate, humanize, toast, type Task } from '@/lib'
 import { EmptyState, ErrorState } from '../StateViews'
 import { TimerButton } from '../time'
 import { useChangeTaskStatus } from './api'
+import { TaskMeta } from './TaskMeta'
 import { TaskStatusSelect } from './TaskStatusSelect'
 
 const PRIORITY_TONE = { urgent: 'red', high: 'amber', medium: 'blue', low: 'neutral' } as const
@@ -39,6 +40,7 @@ export function TaskList({ tasks, loading, error, empty, onOpen }: Props) {
           <button type="button" onClick={() => onOpen(t)} className={cn('min-w-0 flex-1 truncate text-left font-medium hover:underline', t.status === 'completed' && 'text-muted-foreground line-through')}>
             {t.title}
           </button>
+          <TaskMeta task={t} />
           <Badge tone={PRIORITY_TONE[t.priority as keyof typeof PRIORITY_TONE]}>{humanize(t.priority)}</Badge>
           {t.due_date && (
             <span className={cn('tabular-nums', t.overdue && 'font-medium text-danger')}>

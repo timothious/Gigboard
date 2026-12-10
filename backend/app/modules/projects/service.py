@@ -12,6 +12,7 @@ from app.core.errors import AppError, conflict, not_found, validation_error
 from app.core.http import check_if_match, like_pattern, money_out, require_fields
 from app.modules.activity import service as activity
 from app.modules.clients.models import Client
+from app.modules.finance.models import InvoiceItem
 from app.modules.projects.models import Milestone, Project
 from app.modules.projects.schemas import (
     FromProposalIn,
@@ -336,6 +337,11 @@ async def update_milestone(session: AsyncSession, milestone: Milestone, body: Mi
 async def delete_milestone(session: AsyncSession, milestone: Milestone) -> None:
     """AC-MIL-05: its tasks keep existing; the foreign key clears their milestone."""
     project = await get(session, milestone.project_id)
+    billed = (
+        await session.execute(select(func.count()).where(InvoiceItem.milestone_id == milestone.id))
+    ).scalar_one()
+    if billed:  # the items of an issued invoice are frozen, so the link cannot be cleared
+        raise conflict("milestone_invoiced", "This milestone is on an invoice and cannot be deleted.")
     _milestone_activity(session, project, milestone, "deleted", f"Milestone deleted: {milestone.title}")
     await session.delete(milestone)
     await session.commit()

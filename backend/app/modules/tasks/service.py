@@ -1,3 +1,4 @@
+import calendar
 import uuid
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -6,6 +7,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.core import clock
 from app.core.db import ensure_exists
@@ -13,8 +15,16 @@ from app.core.errors import conflict, not_found, validation_error
 from app.core.http import check_if_match, like_pattern, require_fields
 from app.modules.activity import service as activity
 from app.modules.projects.models import Milestone, Project
-from app.modules.tasks.models import TASK_STATUSES, Task, TaskHistory
-from app.modules.tasks.schemas import MoveIn, StatusIn, TaskCreate, TaskOut, TaskPatch
+from app.modules.tasks.models import TASK_STATUSES, ChecklistItem, Task, TaskHistory
+from app.modules.tasks.schemas import (
+    ChecklistItemCreate,
+    ChecklistItemPatch,
+    MoveIn,
+    StatusIn,
+    TaskCreate,
+    TaskOut,
+    TaskPatch,
+)
 from app.modules.time.models import TimeEntry
 
 POSITION_STEP = Decimal(1000)
@@ -31,18 +41,45 @@ def _actual_seconds() -> Any:
     )
 
 
+def _count(model: Any, *where: Any) -> Any:
+    return select(func.count()).where(*where).scalar_subquery()
+
+
 def _select() -> Any:
-    return select(Task, _actual_seconds().label("actual_seconds")).where(Task.deleted_at.is_(None))
+    child = aliased(Task)
+    return select(
+        Task,
+        _actual_seconds().label("actual_seconds"),
+        select(func.count())
+        .where(child.parent_task_id == Task.id, child.deleted_at.is_(None))
+        .scalar_subquery(),
+        select(func.count())
+        .where(child.parent_task_id == Task.id, child.deleted_at.is_(None), child.status == "completed")
+        .scalar_subquery(),
+        _count(ChecklistItem, ChecklistItem.task_id == Task.id),
+        _count(ChecklistItem, ChecklistItem.task_id == Task.id, ChecklistItem.done.is_(True)),
+    ).where(Task.deleted_at.is_(None))
+
+
+_COMPUTED = (
+    "estimated_hours",
+    "actual_hours",
+    "overdue",
+    "subtasks_total",
+    "subtasks_done",
+    "checklist_total",
+    "checklist_done",
+)
 
 
 def to_out(row: Any, today: date) -> TaskOut:
-    task, seconds = row
+    task, seconds, subtasks_total, subtasks_done, checklist_total, checklist_done = row
     return TaskOut(
-        **{
-            f: getattr(task, f)
-            for f in TaskOut.model_fields
-            if f not in ("estimated_hours", "actual_hours", "overdue")
-        },
+        **{f: getattr(task, f) for f in TaskOut.model_fields if f not in _COMPUTED},
+        subtasks_total=subtasks_total,
+        subtasks_done=subtasks_done,
+        checklist_total=checklist_total,
+        checklist_done=checklist_done,
         estimated_hours=float(task.estimated_hours) if task.estimated_hours is not None else None,
         actual_hours=round(int(seconds) / 3600, 2),
         overdue=is_overdue(task, today),
@@ -91,7 +128,17 @@ def _scope(task: Task) -> dict[str, Any]:
 
 
 async def create(session: AsyncSession, body: TaskCreate) -> Task:
-    data = body.model_dump()
+    data = body.model_dump(exclude={"recurrence"})
+    data["recurrence"] = body.recurrence.model_dump() if body.recurrence else None
+    if data["parent_task_id"]:
+        parent = await get(session, data["parent_task_id"])
+        if parent.parent_task_id is not None:
+            raise validation_error(
+                "parent_task_id", "Subtasks have one level: this task is already a subtask."
+            )
+        if data["recurrence"]:
+            raise validation_error("recurrence", "Only a main task can repeat.")
+        data["project_id"], data["milestone_id"] = parent.project_id, parent.milestone_id
     await _check_refs(session, data["project_id"], data["milestone_id"])
     task = Task(**data, board_position=await _next_position(session, "todo"))
     session.add(task)
@@ -116,8 +163,11 @@ def list_stmt(
     due_gte: date | None,
     overdue: bool,
     section: str | None,
+    parent_task_id: uuid.UUID | None = None,
 ) -> Any:
     stmt = _select()
+    if parent_task_id:
+        stmt = stmt.where(Task.parent_task_id == parent_task_id)
     if project_id:
         stmt = stmt.where(Task.project_id == project_id)
     if milestone_id:
@@ -150,6 +200,16 @@ async def update(session: AsyncSession, task: Task, body: TaskPatch, if_match: s
     check_if_match(if_match, task.version)
     changes = body.model_dump(exclude_unset=True)
     require_fields(changes, "title", "priority")
+    if body.recurrence is not None:
+        changes["recurrence"] = body.recurrence.model_dump()
+        if task.parent_task_id:
+            raise validation_error("recurrence", "Only a main task can repeat.")
+    if ("project_id" in changes or "milestone_id" in changes) and (
+        task.parent_task_id or await _has_subtasks(session, task.id)
+    ):
+        raise validation_error(
+            "project_id", "A task with subtasks, or a subtask, keeps its project and milestone."
+        )
     project_id = changes.get("project_id", task.project_id)
     milestone_id = changes.get("milestone_id", task.milestone_id)
     if "project_id" in changes and changes["project_id"] != task.project_id and "milestone_id" not in changes:
@@ -173,6 +233,11 @@ async def update(session: AsyncSession, task: Task, body: TaskPatch, if_match: s
     return task
 
 
+async def _has_subtasks(session: AsyncSession, task_id: uuid.UUID) -> bool:
+    stmt = select(Task.id).where(Task.parent_task_id == task_id, Task.deleted_at.is_(None)).limit(1)
+    return (await session.execute(stmt)).first() is not None
+
+
 def _apply_status(session: AsyncSession, task: Task, body: StatusIn) -> TaskHistory | None:
     """Writes the status, its side effects and the history row. None when nothing changed."""
     if body.to_status == task.status:
@@ -194,11 +259,63 @@ def _apply_status(session: AsyncSession, task: Task, body: StatusIn) -> TaskHist
     return entry
 
 
+def _add_months(day: date, months: int) -> date:
+    index = day.year * 12 + day.month - 1 + months
+    year, month = divmod(index, 12)
+    return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
+
+
+def advance(day: date, rule: dict[str, Any], *, after: date) -> date:
+    """The first date at least one interval later that is also after `after`, so a task finished late
+    does not create an occurrence that is already overdue."""
+    every, unit = int(rule["every"]), rule["unit"]
+    step = 1
+    while True:
+        later = (
+            _add_months(day, every * step)
+            if unit == "month"
+            else day + timedelta(days=every * step * (7 if unit == "week" else 1))
+        )
+        if later > after:
+            return later
+        step += 1
+
+
+async def _spawn_next(session: AsyncSession, task: Task) -> None:
+    """FR-079: finishing a recurring task creates the next one, with an unchecked copy of its checklist."""
+    assert task.recurrence is not None
+    finished = (task.completed_at or clock.now()).date()
+    base = task.due_date or finished
+    due = advance(base, task.recurrence, after=finished)
+    start = due - (task.due_date - task.start_date) if task.due_date and task.start_date else None
+    follow_up = Task(
+        project_id=task.project_id, milestone_id=task.milestone_id, title=task.title,
+        description=task.description, priority=task.priority, due_date=due, start_date=start,
+        estimated_hours=task.estimated_hours, recurrence=task.recurrence,
+        board_position=await _next_position(session, "todo"),
+    )  # fmt: skip
+    session.add(follow_up)
+    await session.flush()
+    items = (await session.execute(select(ChecklistItem).where(ChecklistItem.task_id == task.id))).scalars()
+    session.add_all(ChecklistItem(task_id=follow_up.id, title=i.title, position=i.position) for i in items)
+    activity.record(
+        session, entity_type="task", entity_id=follow_up.id, activity_type="created",
+        summary=f"Next occurrence created: {follow_up.title} (due {due})", **_scope(follow_up),
+    )  # fmt: skip
+
+
+async def _set_status(session: AsyncSession, task: Task, body: StatusIn) -> TaskHistory | None:
+    entry = _apply_status(session, task, body)
+    if entry is not None and task.status == "completed" and task.recurrence:
+        await _spawn_next(session, task)
+    return entry
+
+
 async def change_status(
     session: AsyncSession, task_id: uuid.UUID, body: StatusIn
 ) -> tuple[Any, TaskHistory | None]:
     task = (await get_row(session, task_id, lock=True))[0]
-    entry = _apply_status(session, task, body)
+    entry = await _set_status(session, task, body)
     await session.commit()
     return await get_row(session, task_id), entry
 
@@ -222,7 +339,7 @@ async def move(session: AsyncSession, task_id: uuid.UUID, body: MoveIn) -> Any:
         position = below - POSITION_STEP
     else:
         position = await _next_position(session, body.status)
-    _apply_status(session, task, StatusIn(to_status=body.status))
+    await _set_status(session, task, StatusIn(to_status=body.status))
     task.board_position = position
     await session.commit()
     return await get_row(session, task_id)
@@ -238,8 +355,15 @@ async def delete(session: AsyncSession, task_id: uuid.UUID, *, confirm: bool) ->
             f"This task has {entries} time entries. They are kept; confirm to delete the task.",
             [{"time_entries": entries}],
         )
-    task.deleted_at = clock.now()
+    now = clock.now()
+    task.deleted_at = now
     task.touch()
+    children = (  # subtasks go with their parent; their time entries stay (FR-079a)
+        await session.execute(select(Task).where(Task.parent_task_id == task.id, Task.deleted_at.is_(None)))
+    ).scalars()
+    for child in children:
+        child.deleted_at = now
+        child.touch()
     activity.record(
         session, entity_type="task", entity_id=task.id, activity_type="deleted",
         summary=f"Task deleted: {task.title}", **_scope(task),
@@ -346,3 +470,54 @@ async def search(session: AsyncSession, q: str, limit: int) -> list[dict[str, An
         {"type": "task", "id": t.id, "title": t.title, "subtitle": t.status}
         for t in (await session.execute(stmt)).scalars()
     ]
+
+
+# --- checklists (FR-078) ----------------------------------------------------------------------
+
+
+async def checklist(session: AsyncSession, task_id: uuid.UUID) -> list[ChecklistItem]:
+    await get(session, task_id)
+    stmt = (
+        select(ChecklistItem)
+        .where(ChecklistItem.task_id == task_id)
+        .order_by(ChecklistItem.position, ChecklistItem.id)
+    )
+    return list((await session.execute(stmt)).scalars())
+
+
+async def add_checklist_item(
+    session: AsyncSession, task_id: uuid.UUID, body: ChecklistItemCreate
+) -> ChecklistItem:
+    await get(session, task_id)
+    top = (
+        await session.execute(
+            select(func.max(ChecklistItem.position)).where(ChecklistItem.task_id == task_id)
+        )
+    ).scalar()
+    item = ChecklistItem(task_id=task_id, title=body.title, position=(top or 0) + 1)
+    session.add(item)
+    await session.commit()
+    return item
+
+
+async def get_checklist_item(session: AsyncSession, task_id: uuid.UUID, item_id: uuid.UUID) -> ChecklistItem:
+    item = await session.get(ChecklistItem, item_id)
+    if item is None or item.task_id != task_id:
+        raise not_found("Checklist item")
+    return item
+
+
+async def update_checklist_item(
+    session: AsyncSession, item: ChecklistItem, body: ChecklistItemPatch
+) -> ChecklistItem:
+    changes = body.model_dump(exclude_unset=True)
+    require_fields(changes, "title", "done")
+    for key, value in changes.items():
+        setattr(item, key, value)
+    await session.commit()
+    return item
+
+
+async def delete_checklist_item(session: AsyncSession, item: ChecklistItem) -> None:
+    await session.delete(item)
+    await session.commit()

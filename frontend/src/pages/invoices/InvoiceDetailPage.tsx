@@ -24,7 +24,7 @@ function IssuedView({ invoice }: { invoice: Invoice }) {
             <tbody>
               {invoice.items.map((i) => (
                 <tr key={i.position} className="border-t border-border">
-                  <td className="py-2">{i.description}</td>
+                  <td className="py-2">{i.description}{i.milestone_title && <span className="block text-xs text-muted-foreground">Milestone: {i.milestone_title}</span>}</td>
                   <td className="py-2 text-right tabular-nums">{Number(i.quantity)}</td>
                   <td className="py-2 text-right tabular-nums">{formatAmount(i.unit_price, invoice.currency)}</td>
                   <td className="py-2 text-right tabular-nums">{formatAmount(i.amount, invoice.currency)}</td>

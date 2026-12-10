@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Select, String, cast, func, select
+from sqlalchemy import Select, String, cast, func, literal_column, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.http import money_out
@@ -15,7 +15,7 @@ from app.modules.finance import calc, invoices
 from app.modules.finance.models import Expense, Invoice, Payment
 from app.modules.finance.schemas import ClientFinancials, ProjectFinancials, RevenueRow, RevenueSummary
 from app.modules.projects.models import Project
-from app.modules.reference.models import Platform
+from app.modules.reference.models import ExpenseCategory, Platform
 from app.modules.time import service as time_service
 
 CASH_FORMULA = "Sum of net payments received (amount - platform fee) x the rate stored on each payment."
@@ -153,3 +153,40 @@ async def client_financials(
         )  # fmt: skip
         for c in client_ids
     }
+
+
+async def tax_summary(session: AsyncSession, start: date, end: date) -> list[dict[str, Any]]:
+    """FR-099b, by month in the base currency, informational only: invoiced and tax charged by issue date,
+    cash received by received date, expenses (and the share marked tax-deductible) by expense date."""
+    def month(column: Any) -> Any:
+        return func.to_char(column, literal_column("'YYYY-MM'"))  # inline, so GROUP BY matches SELECT
+
+    issued = Invoice.status.in_(("sent", "partially_paid", "paid"))
+    queries = {
+        "invoiced": select(month(Invoice.issue_date), _sum(Invoice.base_total))
+        .where(issued, Invoice.issue_date.between(start, end))
+        .group_by(month(Invoice.issue_date)),
+        "tax": select(
+            month(Invoice.issue_date), func.round(_sum(Invoice.tax_amount * Invoice.fx_rate_to_base), 2)
+        )
+        .where(issued, Invoice.issue_date.between(start, end))
+        .group_by(month(Invoice.issue_date)),
+        "received": select(month(Payment.received_date), _sum(Payment.base_amount))
+        .where(Payment.status == "received", Payment.received_date.between(start, end))
+        .group_by(month(Payment.received_date)),
+        "expenses": select(month(Expense.expense_date), _sum(Expense.base_amount))
+        .where(Expense.status == "recorded", Expense.expense_date.between(start, end))
+        .group_by(month(Expense.expense_date)),
+        "deductible": select(month(Expense.expense_date), _sum(Expense.base_amount))
+        .join(ExpenseCategory, ExpenseCategory.id == Expense.category_id)
+        .where(
+            Expense.status == "recorded", ExpenseCategory.is_tax_deductible.is_(True),
+            Expense.expense_date.between(start, end),
+        )
+        .group_by(month(Expense.expense_date)),
+    }  # fmt: skip
+    months: dict[str, dict[str, Decimal]] = {}
+    for name, stmt in queries.items():
+        for key, amount in (await session.execute(stmt)).all():
+            months.setdefault(key, {})[name] = amount
+    return [{"month": m, **{n: months[m].get(n, calc.ZERO) for n in queries}} for m in sorted(months)]

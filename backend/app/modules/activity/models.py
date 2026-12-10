@@ -11,6 +11,7 @@ from app.core.db import Base, IdMixin
 ENTITY_TYPES = (
     "lead", "client", "contact", "proposal", "project", "milestone", "task", "time_entry",
     "invoice", "payment", "expense", "integration", "email_event", "setting", "note", "attachment",
+    "reminder",
 )  # fmt: skip
 
 

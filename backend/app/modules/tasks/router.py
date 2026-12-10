@@ -15,6 +15,9 @@ from app.modules.tasks import service
 from app.modules.tasks.models import Task
 from app.modules.tasks.schemas import (
     BoardColumn,
+    ChecklistItemCreate,
+    ChecklistItemOut,
+    ChecklistItemPatch,
     HistoryOut,
     MoveIn,
     StatusIn,
@@ -49,6 +52,7 @@ async def list_tasks(
     q: str | None = None,
     project_id: uuid.UUID | None = None,
     milestone_id: uuid.UUID | None = None,
+    parent_task_id: uuid.UUID | None = None,
     status__in: str | None = None,
     priority__in: str | None = None,
     due_date__lte: date | None = None,
@@ -64,6 +68,7 @@ async def list_tasks(
         statuses=status__in.split(",") if status__in else None,
         priorities=priority__in.split(",") if priority__in else None,
         due_lte=due_date__lte, due_gte=due_date__gte, overdue=overdue, section=section,
+        parent_task_id=parent_task_id,
     )  # fmt: skip
     stmt = apply_sort(
         stmt, params.sort, SORTABLE, (Task.due_date.asc().nulls_last(), Task.created_at, Task.id)
@@ -143,3 +148,28 @@ async def move_task(task_id: uuid.UUID, body: MoveIn, session: SessionDep, auth:
 @router.get("/{task_id}/history")
 async def task_history(task_id: uuid.UUID, session: SessionDep) -> list[HistoryOut]:
     return [HistoryOut.model_validate(h) for h in await service.history(session, task_id)]
+
+
+@router.get("/{task_id}/checklist")
+async def get_checklist(task_id: uuid.UUID, session: SessionDep) -> list[ChecklistItemOut]:
+    return [ChecklistItemOut.model_validate(i) for i in await service.checklist(session, task_id)]
+
+
+@router.post("/{task_id}/checklist", status_code=201)
+async def add_checklist_item(
+    task_id: uuid.UUID, body: ChecklistItemCreate, session: SessionDep
+) -> ChecklistItemOut:
+    return ChecklistItemOut.model_validate(await service.add_checklist_item(session, task_id, body))
+
+
+@router.patch("/{task_id}/checklist/{item_id}")
+async def patch_checklist_item(
+    task_id: uuid.UUID, item_id: uuid.UUID, body: ChecklistItemPatch, session: SessionDep
+) -> ChecklistItemOut:
+    item = await service.get_checklist_item(session, task_id, item_id)
+    return ChecklistItemOut.model_validate(await service.update_checklist_item(session, item, body))
+
+
+@router.delete("/{task_id}/checklist/{item_id}", status_code=204)
+async def delete_checklist_item(task_id: uuid.UUID, item_id: uuid.UUID, session: SessionDep) -> None:
+    await service.delete_checklist_item(session, await service.get_checklist_item(session, task_id, item_id))

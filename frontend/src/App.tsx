@@ -32,6 +32,7 @@ const router = createBrowserRouter([
               page('proposals', () => import('@/pages/proposals'), 'ProposalsPage'),
               page('proposals/:id', () => import('@/pages/proposals'), 'ProposalDetailPage'),
               page('my-tasks', () => import('@/pages/tasks'), 'MyTasksPage'),
+              page('time', () => import('@/pages/time'), 'TimeReportsPage'),
               page('calendar', () => import('@/pages/calendar'), 'CalendarPage'),
               page('projects', () => import('@/pages/projects'), 'ProjectsPage'),
               page('projects/:id', () => import('@/pages/projects'), 'ProjectDetailPage'),

@@ -1,4 +1,4 @@
-import { BarChart, BarList, Card, ErrorState, FormulaNote, PageHeader, Select, Skeleton, StatCard } from '@/components'
+import { BarChart, BarList, Card, CurrencyPicker, ErrorState, FormulaNote, PageHeader, Select, Skeleton, StatCard } from '@/components'
 import { formatAmount, formatPercent, useListParams } from '@/lib'
 import { useDashboard } from './api'
 import { RecentActivityPanel, UpcomingPanel } from './components'
@@ -6,9 +6,8 @@ import { RecentActivityPanel, UpcomingPanel } from './components'
 export function OverviewPage() {
   const { params, set } = useListParams()
   const period = ['month', 'quarter', 'year'].includes(params.period ?? '') ? params.period! : 'month'
-  const { data: d, isPending, error, refetch } = useDashboard(period)
+  const { data: d, isPending, error, refetch } = useDashboard(period, params.currency)
 
-  if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />
   const money = (amount: string) => formatAmount(amount, d?.currency ?? 'USD')
 
   return (
@@ -16,14 +15,19 @@ export function OverviewPage() {
       <PageHeader
         title="Overview" description="Where your business stands today."
         actions={
-          <Select aria-label="Period" className="w-36" value={period} onChange={(e) => set({ period: e.target.value })}>
-            <option value="month">This month</option>
-            <option value="quarter">This quarter</option>
-            <option value="year">This year</option>
-          </Select>
+          <>
+            <CurrencyPicker value={params.currency} onChange={(currency) => set({ currency })} />
+            <Select aria-label="Period" className="w-36" value={period} onChange={(e) => set({ period: e.target.value })}>
+              <option value="month">This month</option>
+              <option value="quarter">This quarter</option>
+              <option value="year">This year</option>
+            </Select>
+          </>
         }
       />
-      {isPending ? (
+      {error ? (
+        <ErrorState message={error.message} onRetry={() => void refetch()} />
+      ) : isPending ? (
         <div className="grid gap-3"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
       ) : (
         <div className="grid gap-4">

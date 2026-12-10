@@ -66,3 +66,17 @@ export const useVoidExpense = () =>
 
 export const useProjectFinancials = (projectId: string) =>
   useQuery({ queryKey: ['projects', projectId, 'financials'], queryFn: () => api.get<ProjectFinancials>(`/projects/${projectId}/financials`) })
+
+export const useRecalculatePayment = () =>
+  useMutation({
+    mutationFn: (v: { id: string; fx_rate_to_base: string; reason: string }) =>
+      api.post<Payment>(`/payments/${v.id}/recalculate`, { fx_rate_to_base: v.fx_rate_to_base, reason: v.reason }),
+    meta: { success: 'Rate recalculated' },
+  })
+
+export const useRecalculateExpense = () =>
+  useMutation({
+    mutationFn: (v: { id: string; fx_rate_to_base: string; reason: string }) =>
+      api.post<Expense>(`/expenses/${v.id}/recalculate`, { fx_rate_to_base: v.fx_rate_to_base, reason: v.reason }),
+    meta: { success: 'Rate recalculated' },
+  })

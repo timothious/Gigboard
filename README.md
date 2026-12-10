@@ -1,8 +1,9 @@
 # Gigboard
 
 A private, single-user workspace for running a freelance business: leads, clients, proposals, projects,
-tasks, time, invoices, payments, expenses, analytics and reports, with optional Gmail import of Upwork and
-Fiverr notifications. It runs on your own machine with Docker; nothing leaves it unless you connect Gmail.
+tasks (with subtasks, checklists and repeating tasks), time reports, a calendar with reminders and drag-to-reschedule,
+invoices, payments, expenses, analytics and reports in any currency you have a rate for, with optional Gmail import of
+Upwork and Fiverr notifications. It runs on your own machine with Docker; nothing leaves it unless you connect Gmail.
 
 ## Run it
 

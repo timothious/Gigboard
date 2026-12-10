@@ -4,6 +4,7 @@ import { ErrorState } from '../StateViews'
 import { TimerButton } from '../time'
 import { Skeleton } from '../ui'
 import { useBoard, useMoveTask } from './api'
+import { TaskMeta } from './TaskMeta'
 import { TaskStatusSelect } from './TaskStatusSelect'
 
 interface Props {
@@ -58,6 +59,7 @@ export function TaskBoard({ projectId, onOpen }: Props) {
                 <button type="button" onClick={() => onOpen(t)} className="text-left font-medium hover:underline">{t.title}</button>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span>{humanize(t.priority)}</span>
+                  <TaskMeta task={t} />
                   {t.due_date && <span className={cn(t.overdue && 'font-medium text-danger')}>{formatDate(t.due_date)}{t.overdue && ' (overdue)'}</span>}
                 </div>
                 <div className="flex items-center gap-2">

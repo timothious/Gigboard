@@ -10,7 +10,7 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00
 const href = (i: CalendarItem) =>
   ({
     task: `/my-tasks?task=${i.id}`, milestone: `/projects/${i.project_id}?tab=milestones`, project: `/projects/${i.id}`,
-    follow_up: `/leads/${i.id}`, invoice: `/invoices/${i.id}`,
+    follow_up: `/leads/${i.id}`, invoice: `/invoices/${i.id}`, reminder: '/calendar',
   })[i.type] ?? `/proposals/${i.id}`
 
 export function UpcomingPanel() {

@@ -4,7 +4,7 @@ import {
   type RevenueSummary, type TaskRates,
 } from '@/lib'
 
-type Period = { from?: string; to?: string }
+export type Period = { from?: string; to?: string; currency?: string }
 
 const get = <T>(path: string, params: Record<string, string | undefined> = {}) => ({
   queryKey: ['analytics', path, params],

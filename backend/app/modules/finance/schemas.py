@@ -28,6 +28,7 @@ class InvoiceItemIn(RequestModel):
     description: Annotated[str, Field(min_length=1, max_length=1000)]
     quantity: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)] = Decimal(1)
     unit_price: MoneyAmount
+    milestone_id: uuid.UUID | None = None  # bills a milestone of the invoice's project (FR-064)
 
 
 class InvoiceCreate(RequestModel):
@@ -62,12 +63,21 @@ class VoidIn(RequestModel):
     reason: Reason
 
 
+class RecalculateIn(RequestModel):
+    """Corrects the exchange rate stored on a payment or expense. The change is logged (BR-07)."""
+
+    fx_rate_to_base: Rate
+    reason: Reason
+
+
 class InvoiceItemOut(ResponseModel):
     position: int
     description: str
     quantity: Decimal
     unit_price: Decimal
     amount: Decimal
+    milestone_id: uuid.UUID | None
+    milestone_title: str | None = None
 
 
 class InvoiceOut(ResponseModel):

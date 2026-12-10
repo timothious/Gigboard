@@ -1,8 +1,10 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, Text, func, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin, VersionMixin
@@ -31,9 +33,15 @@ class Task(IdMixin, TimestampMixin, VersionMixin, Base):
     completed_at: Mapped[datetime | None]
     board_position: Mapped[Decimal] = mapped_column(Numeric(20, 10), server_default=text("0"))
     deleted_at: Mapped[datetime | None]
+    # FR-078: one level of subtasks. A subtask always follows its parent's project and milestone.
+    parent_task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"))
+    # FR-079: {"every": 1, "unit": "day"|"week"|"month"}; completing the task creates the next one.
+    recurrence: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
 
     __table_args__ = (
         CheckConstraint(_in("status", TASK_STATUSES), name="status"),
+        CheckConstraint("parent_task_id IS NULL OR recurrence IS NULL", name="subtasks_do_not_recur"),
+        Index("ix_tasks_parent", "parent_task_id"),
         CheckConstraint(_in("priority", PRIORITIES), name="priority"),
         CheckConstraint("status <> 'blocked' OR blocked_reason IS NOT NULL", name="blocked_has_reason"),
         CheckConstraint(
@@ -68,3 +76,16 @@ class TaskHistory(IdMixin, Base):
     source: Mapped[str] = mapped_column(Text, server_default=text("'user'"))
 
     __table_args__ = (Index("ix_task_history_task", "task_id", text("changed_at DESC")),)
+
+
+class ChecklistItem(IdMixin, Base):
+    """A line on a task's checklist (FR-078). Light-weight: not a task, no history or time."""
+
+    __tablename__ = "task_checklist_items"
+
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(String(300))
+    done: Mapped[bool] = mapped_column(server_default=text("false"))
+    position: Mapped[int] = mapped_column(server_default=text("0"))
+
+    __table_args__ = (Index("ix_task_checklist_task", "task_id", "position"),)

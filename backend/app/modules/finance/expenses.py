@@ -7,12 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import clock
 from app.core.db import ensure_exists
-from app.core.errors import conflict, not_found
+from app.core.errors import conflict, not_found, validation_error
 from app.core.http import check_if_match, like_pattern, require_fields
 from app.modules.activity import service as activity
 from app.modules.finance import calc, rates
 from app.modules.finance.models import Expense
-from app.modules.finance.schemas import ExpenseCreate, ExpensePatch
+from app.modules.finance.schemas import ExpenseCreate, ExpensePatch, RecalculateIn
 from app.modules.projects.models import Project
 from app.modules.reference.models import ExpenseCategory
 
@@ -109,3 +109,28 @@ def list_stmt(
     if q:
         stmt = stmt.where(Expense.vendor.ilike(like_pattern(q)) | Expense.description.ilike(like_pattern(q)))
     return stmt
+
+
+async def recalculate(
+    session: AsyncSession, expense_id: uuid.UUID, body: RecalculateIn, *, base_currency: str
+) -> Expense:
+    """BR-07: the stored rate changes only through this explicit, logged action."""
+    expense = await get(session, expense_id)
+    if expense.status == "void":
+        raise conflict("invalid_state", "A void expense cannot be recalculated.")
+    if expense.currency == base_currency:
+        raise validation_error("fx_rate_to_base", "An expense in the base currency has no exchange rate.")
+    old_rate, old_base = expense.fx_rate_to_base, expense.base_amount
+    expense.fx_rate_to_base = body.fx_rate_to_base.quantize(rates.RATE_STEP)
+    expense.base_amount = calc.to_base(expense.amount, body.fx_rate_to_base)
+    expense.touch()
+    await _record(
+        session, expense, "rate_recalculated",
+        f"Exchange rate changed to {body.fx_rate_to_base}: {body.reason}",
+        {
+            "fx_rate_to_base": {"old": str(old_rate), "new": str(expense.fx_rate_to_base)},
+            "base_amount": {"old": str(old_base), "new": str(expense.base_amount)},
+        },
+    )  # fmt: skip
+    await session.commit()
+    return expense

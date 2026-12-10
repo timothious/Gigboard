@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { BarChart, Select, StatCard } from '@/components'
 import { formatAmount, formatPercent } from '@/lib'
-import { useHours, useProjectValues, useRetention, useTaskRates } from '../api'
+import { useHours, useProjectValues, useRetention, useTaskRates, type Period } from '../api'
 import { Panel } from './Panel'
 
-type Period = { from?: string; to?: string }
 const rate = (r: number | null) => (r === null ? '—' : formatPercent(r))
 
 export function ProjectValuesPanel({ period }: { period: Period }) {
